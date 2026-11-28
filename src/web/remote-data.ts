@@ -14,9 +14,7 @@ let cache: readonly InboxDataAppeal[] | null = null;
 export const loadInboxAppeals = async (fetchFn: typeof fetch = fetch): Promise<InboxDataResult> => {
   if (cache !== null) return { ok: true, appeals: cache };
   try {
-    const response = await fetchFn(INBOX_DATA_FILE + "?v=" + (document.querySelector("meta[name=build]")?.getAttribute("content") ?? ""), {
-      cache: "no-cache",
-    });
+    const response = await fetchFn(INBOX_DATA_FILE, { cache: "no-cache" });
     if (!response.ok) return { ok: false, reason: "Файл данных " + INBOX_DATA_FILE + " недоступен (код " + response.status + ")." };
     const appeals = parseInboxData(await response.text());
     if (appeals === null) return { ok: false, reason: "Файл данных " + INBOX_DATA_FILE + " повреждён или имеет неверную форму." };
