@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { parseInboxData } from "../src/core/inbox-shape.ts";
 import { INBOX_APPEALS } from "../src/data/inbox-demo.ts";
-import { loadInboxAppeals } from "../src/web/remote-data.ts";
+import { loadInboxAppeals, resetInboxDataCache } from "../src/web/remote-data.ts";
 
 const body = JSON.stringify(INBOX_APPEALS);
 const reply = (text: string, ok = true, status = 200): typeof fetch =>
@@ -15,6 +15,7 @@ test("разбор данных: верный набор принимается,
 });
 
 test("загрузка: успешный ответ отдаёт набор и кэширует его", async () => {
+  resetInboxDataCache();
   const result = await loadInboxAppeals(reply(body));
   expect(result.ok).toBe(true);
   if (result.ok) expect(result.appeals.length).toBe(INBOX_APPEALS.length);
@@ -24,6 +25,7 @@ test("загрузка: успешный ответ отдаёт набор и �
 });
 
 test("загрузка: отказ сервера, битый файл и обрыв связи объясняются словами", async () => {
+  resetInboxDataCache();
   const missing = await loadInboxAppeals(reply("", false, 404));
   expect(missing.ok).toBe(false);
   if (!missing.ok) expect(missing.reason).toContain("недоступен");

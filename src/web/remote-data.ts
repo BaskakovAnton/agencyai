@@ -11,6 +11,11 @@ export type InboxDataResult =
 
 let cache: readonly InboxDataAppeal[] | null = null;
 
+/** Сброс кэша: нужен тестам, чтобы проверять разные ответы подряд. */
+export const resetInboxDataCache = (): void => {
+  cache = null;
+};
+
 export const loadInboxAppeals = async (fetchFn: typeof fetch = fetch): Promise<InboxDataResult> => {
   if (cache !== null) return { ok: true, appeals: cache };
   try {
