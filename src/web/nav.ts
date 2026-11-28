@@ -11,6 +11,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: "dashboard", label: "Обзор", href: "#dashboard" },
   { id: "incidents", label: "Обращения", href: "#incidents" },
+  { id: "inbox", label: "Входящие", href: "#inbox" },
   { id: "timeline", label: "Хронология", href: "#timeline" },
   { id: "chat", label: "Переписка", href: "#chat/" + encodeURIComponent(HERO_INCIDENT_ID) },
   { id: "model", label: "Модель процесса", href: "#model" },

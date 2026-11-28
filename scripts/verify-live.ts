@@ -77,6 +77,13 @@ if (ready) {
   await page.waitForSelector("[data-appeal-form]");
   if ((await page.locator('[name="identified"]').count()) !== 1) problems.push("в официальном потоке нет подтверждения идентификации");
 
+  await page.goto(base + "?v=" + Date.now() + "#inbox");
+  await page.waitForSelector("[data-inbox-list]");
+  const inboxRows = await page.locator("[data-inbox-row]").count();
+  if (inboxRows < 10) problems.push("во входящих мало записей: " + inboxRows);
+  const inboxText = await page.locator("[data-inbox]").innerText();
+  if (!inboxText.includes("Telegram") || !inboxText.includes("WhatsApp")) problems.push("во входящих нет каналов-мессенджеров");
+
   await page.goto(base + "?v=" + Date.now() + "#chat/З-015?at=2026-01-02");
   await page.waitForSelector("[data-phone]");
   const role = ((await page.locator("[data-role-badge]").textContent()) ?? "").trim();

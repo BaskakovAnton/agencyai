@@ -17,7 +17,8 @@
     "verify:demo": "bun run scripts/verify-demo-sync.ts",
     "coverage:gate": "bun run scripts/coverage-gate.ts",
     "size:budget": "bun run scripts/size-budget.ts",
-    "verify:live": "bun run scripts/verify-live.ts"
+    "verify:live": "bun run scripts/verify-live.ts",
+    "api:serve": "bun run scripts/api-server.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

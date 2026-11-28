@@ -22,8 +22,8 @@ test("оболочка: сайдбар, топбар, контент и пере
   expect((html.match(/data-nav=/g) ?? []).length).toBe(NAV_ITEMS.length);
 });
 
-test("навигация: шесть разделов и активный пункт", () => {
-  expect(NAV_ITEMS.length).toBe(6);
+test("навигация: семь разделов и активный пункт", () => {
+  expect(NAV_ITEMS.length).toBe(7);
   const html = renderNav(timeline);
   expect(html).toContain('href="#dashboard"');
   expect(html).toContain('href="#incidents"');
@@ -31,6 +31,7 @@ test("навигация: шесть разделов и активный пун
   expect(html).toContain('href="#chat/');
   expect(html).toContain('href="#model"');
   expect(html).toContain('href="#appeal"');
+  expect(html).toContain('href="#inbox"');
   expect(html).toContain('data-nav="timeline"');
   expect(html).toContain('aria-current="page"');
 });

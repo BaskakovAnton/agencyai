@@ -88,6 +88,15 @@
       "note": "снимок иерархии заголовков экрана для сверки"
     },
     {
+      "page": "inbox",
+      "viewport": "wide",
+      "kind": "headings",
+      "severity": "metric",
+      "count": 2,
+      "detail": "H1: Входящие | H1: Входящие",
+      "note": "снимок иерархии заголовков экрана для сверки"
+    },
+    {
       "page": "chat",
       "viewport": "wide",
       "kind": "headings",
@@ -213,6 +222,15 @@
       "severity": "metric",
       "count": 2,
       "detail": "H1: Обращение | H1: Официальное обращение",
+      "note": "снимок иерархии заголовков экрана для сверки"
+    },
+    {
+      "page": "inbox",
+      "viewport": "desktop",
+      "kind": "headings",
+      "severity": "metric",
+      "count": 2,
+      "detail": "H1: Входящие | H1: Входящие",
       "note": "снимок иерархии заголовков экрана для сверки"
     },
     {
@@ -344,6 +362,15 @@
       "note": "снимок иерархии заголовков экрана для сверки"
     },
     {
+      "page": "inbox",
+      "viewport": "tablet",
+      "kind": "headings",
+      "severity": "metric",
+      "count": 2,
+      "detail": "H1: Входящие | H1: Входящие",
+      "note": "снимок иерархии заголовков экрана для сверки"
+    },
+    {
       "page": "chat",
       "viewport": "tablet",
       "kind": "headings",
@@ -472,6 +499,15 @@
       "note": "снимок иерархии заголовков экрана для сверки"
     },
     {
+      "page": "inbox",
+      "viewport": "portrait",
+      "kind": "headings",
+      "severity": "metric",
+      "count": 2,
+      "detail": "H1: Входящие | H1: Входящие",
+      "note": "снимок иерархии заголовков экрана для сверки"
+    },
+    {
       "page": "chat",
       "viewport": "portrait",
       "kind": "headings",
@@ -597,6 +633,15 @@
       "severity": "metric",
       "count": 2,
       "detail": "H1: Обращение | H1: Официальное обращение",
+      "note": "снимок иерархии заголовков экрана для сверки"
+    },
+    {
+      "page": "inbox",
+      "viewport": "mobile",
+      "kind": "headings",
+      "severity": "metric",
+      "count": 2,
+      "detail": "H1: Входящие | H1: Входящие",
       "note": "снимок иерархии заголовков экрана для сверки"
     },
     {
@@ -633,6 +678,7 @@
     "docs/screenshots/audit/wide-timeline.png",
     "docs/screenshots/audit/wide-gantt.png",
     "docs/screenshots/audit/wide-appeal-form.png",
+    "docs/screenshots/audit/wide-inbox.png",
     "docs/screenshots/audit/wide-chat.png",
     "docs/screenshots/audit/wide-model.png",
     "docs/screenshots/audit/desktop-dashboard.png",
@@ -641,6 +687,7 @@
     "docs/screenshots/audit/desktop-timeline.png",
     "docs/screenshots/audit/desktop-gantt.png",
     "docs/screenshots/audit/desktop-appeal-form.png",
+    "docs/screenshots/audit/desktop-inbox.png",
     "docs/screenshots/audit/desktop-chat.png",
     "docs/screenshots/audit/desktop-model.png",
     "docs/screenshots/audit/tablet-dashboard.png",
@@ -649,6 +696,7 @@
     "docs/screenshots/audit/tablet-timeline.png",
     "docs/screenshots/audit/tablet-gantt.png",
     "docs/screenshots/audit/tablet-appeal-form.png",
+    "docs/screenshots/audit/tablet-inbox.png",
     "docs/screenshots/audit/tablet-chat.png",
     "docs/screenshots/audit/tablet-model.png",
     "docs/screenshots/audit/portrait-dashboard.png",
@@ -657,6 +705,7 @@
     "docs/screenshots/audit/portrait-timeline.png",
     "docs/screenshots/audit/portrait-gantt.png",
     "docs/screenshots/audit/portrait-appeal-form.png",
+    "docs/screenshots/audit/portrait-inbox.png",
     "docs/screenshots/audit/portrait-chat.png",
     "docs/screenshots/audit/portrait-model.png",
     "docs/screenshots/audit/mobile-dashboard.png",
@@ -665,6 +714,7 @@
     "docs/screenshots/audit/mobile-timeline.png",
     "docs/screenshots/audit/mobile-gantt.png",
     "docs/screenshots/audit/mobile-appeal-form.png",
+    "docs/screenshots/audit/mobile-inbox.png",
     "docs/screenshots/audit/mobile-chat.png",
     "docs/screenshots/audit/mobile-model.png"
   ]

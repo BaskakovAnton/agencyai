@@ -1,0 +1,451 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Приём обращений к депутату (прототип контрактов)",
+    "version": "0.1.0",
+    "description": "Контракты из docs/specifications/omnichannel-appeals-legal-technical.md. Реализация-заглушка: scripts/api-server.ts, хранилище в памяти. Потоки: official (59-ФЗ, идентификация, срок 30 дней) и operational (без юридического статуса обращения)."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4400",
+      "description": "Локальная заглушка"
+    }
+  ],
+  "paths": {
+    "/api/appeals": {
+      "post": {
+        "summary": "Сообщение из веб-формы (оперативный поток по умолчанию)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealDraft"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Принято",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ошибки валидации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Список обращений (единый inbox)",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ChannelId"
+            }
+          },
+          {
+            "name": "stream",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AppealStream"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AppealStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appeals/official": {
+      "post": {
+        "summary": "Официальное обращение по 59-ФЗ (требуется идентификация)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealDraft"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Принято, назначен срок",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Нет идентификации или ошибки полей",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appeals/{number}": {
+      "get": {
+        "summary": "Карточка обращения",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Обращение",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appeal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Не найдено"
+          }
+        }
+      }
+    },
+    "/api/appeals/{number}/status": {
+      "post": {
+        "summary": "Смена статуса и назначение исполнителя",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Обновлено"
+          },
+          "404": {
+            "description": "Не найдено"
+          }
+        }
+      }
+    },
+    "/ingest/{channel}": {
+      "post": {
+        "summary": "Вебхук канала (vk, ok, max, telegram, whatsapp)",
+        "description": "Проверка подлинности: telegram — заголовок x-telegram-bot-api-secret-token; vk — поле secret, подтверждение отвечает кодом; max — заголовок Authorization: Bearer; ok — access_token группы; whatsapp — заголовок x-hub-signature-256 (в рабочей версии HMAC-SHA256). Идемпотентность: повтор с тем же (channel, external_message_id) даёт duplicate=true и не создаёт новое сообщение.",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ChannelId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Принято или дубль",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Не пройдена проверка подлинности"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChannelId": {
+        "type": "string",
+        "enum": [
+          "form",
+          "vk",
+          "ok",
+          "max",
+          "telegram",
+          "whatsapp"
+        ]
+      },
+      "AppealStream": {
+        "type": "string",
+        "enum": [
+          "official",
+          "operational"
+        ]
+      },
+      "AppealStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "in_progress",
+          "waiting_citizen",
+          "answered",
+          "closed",
+          "spam"
+        ]
+      },
+      "AppealDraft": {
+        "type": "object",
+        "required": [
+          "name",
+          "contact",
+          "text",
+          "consent"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "contact": {
+            "type": "string",
+            "description": "Телефон (10–15 цифр) или электронная почта"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "consent": {
+            "type": "boolean"
+          },
+          "stream": {
+            "$ref": "#/components/schemas/AppealStream"
+          },
+          "identifiedBy": {
+            "type": "string",
+            "description": "Идентификатор в ЕСИА; обязателен для официального потока"
+          }
+        }
+      },
+      "ValidationIssue": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            }
+          }
+        }
+      },
+      "AppealCreated": {
+        "type": "object",
+        "properties": {
+          "publicNumber": {
+            "type": "string",
+            "examples": [
+              "ОБ-1001"
+            ]
+          },
+          "stream": {
+            "$ref": "#/components/schemas/AppealStream"
+          },
+          "dueAt": {
+            "type": "string",
+            "description": "Срок для официального потока; для оперативного пусто"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppealStatus"
+          }
+        }
+      },
+      "IntakeMessage": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ChannelId"
+          },
+          "externalMessageId": {
+            "type": "string"
+          },
+          "authorExternalId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Appeal": {
+        "type": "object",
+        "properties": {
+          "publicNumber": {
+            "type": "string"
+          },
+          "stream": {
+            "$ref": "#/components/schemas/AppealStream"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelId"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppealStatus"
+          },
+          "citizenName": {
+            "type": "string"
+          },
+          "contact": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string"
+          },
+          "identifiedBy": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeMessage"
+            }
+          }
+        }
+      },
+      "AppealList": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Appeal"
+            }
+          }
+        }
+      },
+      "StatusUpdate": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/AppealStatus"
+          },
+          "assignee": {
+            "type": "string"
+          }
+        }
+      },
+      "IngestResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "publicNumber": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
