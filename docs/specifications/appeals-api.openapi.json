@@ -3,7 +3,7 @@
   "info": {
     "title": "Приём обращений к депутату (прототип контрактов)",
     "version": "0.1.0",
-    "description": "Контракты из docs/specifications/omnichannel-appeals-legal-technical.md. Реализация-заглушка: scripts/api-server.ts, хранилище в памяти. Потоки: official (59-ФЗ, идентификация, срок 30 дней) и operational (без юридического статуса обращения). Ответы уходят через очередь: POST /api/appeals/{number}/reply ставит элемент в outbox, вне 24-часового окна WhatsApp свободный текст запрещён — уходит шаблон. Защита формы: лимит частоты по адресу клиента (429 с retryAfterMs), капча после 3 отправок, вложения — до 3 файлов до 10 МБ (PDF, JPEG, PNG) и выдача сотруднику только после чистого вердикта проверки. Отчётность: GET /api/reports/appeals отдаёт сводку по каналам, потокам, статусам и контроль 30-дневного срока официальных обращений, а с format=csv — выгрузку (BOM и точка с запятой для Excel). Видимость та же, что у списка: помощник видит только свои обращения."
+    "description": "Контракты из docs/specifications/omnichannel-appeals-legal-technical.md. Реализация-заглушка: scripts/api-server.ts, хранилище в памяти. Потоки: official (59-ФЗ, идентификация, срок 30 дней) и operational (без юридического статуса обращения). Ответы уходят через очередь: POST /api/appeals/{number}/reply ставит элемент в outbox, вне 24-часового окна WhatsApp свободный текст запрещён — уходит шаблон. Защита формы: лимит частоты по адресу клиента (429 с retryAfterMs), капча после 3 отправок, вложения — до 3 файлов до 10 МБ (PDF, JPEG, PNG) и выдача сотруднику только после чистого вердикта проверки. Отчётность: GET /api/reports/appeals отдаёт сводку по каналам, потокам, статусам и контроль 30-дневного срока официальных обращений, а с format=csv — выгрузку (BOM и точка с запятой для Excel). Видимость та же, что у списка: помощник видит только свои обращения. Напоминания: GET /api/reminders отдаёт очередь напоминаний (скоро срок) и эскалаций (просрочено), POST /api/reminders/dispatch выполняет рассылку; день зашит в ключ, повторная рассылка в тот же день не отправляется, факт отправки пишется в журнал."
   },
   "servers": [
     {
@@ -498,6 +498,59 @@
           }
         }
       }
+    },
+    "/api/reminders": {
+      "get": {
+        "summary": "Очередь напоминаний и эскалаций по срокам",
+        "parameters": [
+          {
+            "name": "now",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Момент расчёта; в прототипе — для воспроизводимых проверок"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Напоминания",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reminders/dispatch": {
+      "post": {
+        "summary": "Рассылка напоминаний (одна в день на обращение)",
+        "parameters": [
+          {
+            "name": "now",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Сколько отправлено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderList"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -920,6 +973,50 @@
             "type": "array",
             "items": {
               "type": "object"
+            }
+          }
+        }
+      },
+      "Reminder": {
+        "type": "object",
+        "properties": {
+          "appealNumber": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reminder",
+              "escalation"
+            ]
+          },
+          "recipientId": {
+            "type": "string"
+          },
+          "dueAt": {
+            "type": "string"
+          },
+          "hoursLeft": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          },
+          "dedupeKey": {
+            "type": "string"
+          }
+        }
+      },
+      "ReminderList": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reminder"
             }
           }
         }

@@ -458,3 +458,50 @@ test("отчёт: сводка с просрочкой, CSV с BOM и видим
   );
   expect(((await asAssistant.json()) as { total: number }).total).toBe(1);
 });
+
+test("напоминания: список, рассылка, повтор и журнал", async () => {
+  const store = createIntakeStore();
+  const outbox = createOutbox();
+  const audit = createAuditLog();
+  // просроченное официальное обращение: 01.11.2025 + 30 дней = просрочено на 10.01.2026
+  receiveMessage(store, {
+    channel: "form",
+    externalMessageId: "form-overdue",
+    authorExternalId: "old@example.ru",
+    text: "Прошу разъяснить порядок ремонта дороги на улице Садовой.",
+    receivedAt: "2025-11-01T10:00:00.000Z",
+    stream: "official",
+    citizenName: "Мария Иванова",
+    contact: "old@example.ru",
+    identifiedBy: "ЕСИА:1",
+  });
+  setStatus(store, store.appeals[0]?.publicNumber ?? "", "in_progress", "assistant-1");
+  const now = "2026-01-10T12:00:00.000Z";
+  const list = (await (
+    await handleRequest(new Request("http://local/api/reminders?now=" + now), store, outbox, audit)
+  ).json()) as { total: number; items: { kind: string; recipientId: string; text: string }[] };
+  expect(list.total).toBe(1);
+  expect(list.items[0]?.kind).toBe("escalation");
+  expect(list.items[0]?.recipientId).toBe("supervisor");
+  expect(list.items[0]?.text).toContain("Просрочено");
+
+  const mine = (await (
+    await handleRequest(new Request("http://local/api/reminders?now=" + now, { headers: { "x-operator": "assistant-1" } }), store, outbox, audit)
+  ).json()) as { total: number };
+  expect(mine.total).toBe(1);
+
+  const dispatch = (await (
+    await handleRequest(new Request("http://local/api/reminders/dispatch?now=" + now, { method: "POST" }), store, outbox, audit)
+  ).json()) as { sent: number };
+  expect(dispatch.sent).toBe(1);
+  expect(audit.entries.some((entry) => entry.action === "notify")).toBe(true);
+
+  const again = (await (
+    await handleRequest(new Request("http://local/api/reminders/dispatch?now=" + now, { method: "POST" }), store, outbox, audit)
+  ).json()) as { sent: number };
+  expect(again.sent).toBe(0);
+  const afterDispatch = (await (
+    await handleRequest(new Request("http://local/api/reminders?now=" + now), store, outbox, audit)
+  ).json()) as { total: number };
+  expect(afterDispatch.total).toBe(0);
+});

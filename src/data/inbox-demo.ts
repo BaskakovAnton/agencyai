@@ -39,6 +39,7 @@ export const INBOX_APPEALS: readonly InboxAppeal[] = [
   { publicNumber: "ОБ-1011", channel: "form", stream: "operational", status: "new", subject: "Вопрос по расписанию приёма", citizen: "Елена", receivedAt: "2025-12-28T09:30:00.000Z", dueAt: "", assignee: "" },
   { publicNumber: "ОБ-1012", channel: "whatsapp", stream: "operational", status: "in_progress", subject: "Сломан светофор на перекрёстке", citizen: "Артём", receivedAt: "2025-12-27T18:15:00.000Z", dueAt: "", assignee: "assistant-2" },
   { publicNumber: "ОБ-1013", channel: "ok", stream: "operational", status: "answered", subject: "Просьба разобраться с парковкой во дворе", citizen: "Татьяна", receivedAt: "2025-12-26T13:40:00.000Z", dueAt: "", assignee: "assistant-1" },
+  { publicNumber: "ОБ-1015", channel: "form", stream: "official", status: "in_progress", subject: "Прошу разъяснить порядок ремонта дороги на улице Садовой", citizen: "Мария Иванова", receivedAt: "2025-12-01T09:00:00.000Z", dueAt: "2025-12-31T09:00:00.000Z", assignee: "assistant-1" },
   { publicNumber: "ОБ-1014", channel: "telegram", stream: "operational", status: "waiting_citizen", subject: "Нужны документы по обращению о подтоплении", citizen: "Павел", receivedAt: "2025-12-25T08:20:00.000Z", dueAt: "", assignee: "assistant-2" },
 ];
 

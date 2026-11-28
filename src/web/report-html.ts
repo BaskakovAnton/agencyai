@@ -1,5 +1,7 @@
 import { STATE_TITLES, type AppealsReport, type DeadlineState, type ReportPeriod } from "../core/appeals-report.ts";
 import { CHANNEL_TITLES, STATUS_TITLES, type ChannelId } from "../core/intake.ts";
+import { buildReminders, type Reminder } from "../core/reminders.ts";
+import { operatorById } from "../core/access.ts";
 import { esc, renderEmptyState } from "./components.ts";
 
 /** Периоды отчёта. «Сейчас» зафиксировано днём демонстрации, чтобы числа были воспроизводимы. */
@@ -77,7 +79,30 @@ export const renderReportOverdue = (report: AppealsReport): string => {
   );
 };
 
-export const renderReportPage = (report: AppealsReport, period: ReportPeriod, presetId: string): string =>
+/** Напоминания и эскалации: кто получит и почему. */
+export const renderReportReminders = (reminders: readonly Reminder[]): string => {
+  const items = reminders
+    .map(
+      (reminder) =>
+        '<li class="report-reminder" data-report-reminder="' + esc(reminder.appealNumber) + '">' +
+        '<span class="report-reminder-kind">' + (reminder.kind === "escalation" ? "эскалация" : "напоминание") + "</span> " +
+        esc(reminder.text) + " → <b>" + esc(operatorById(reminder.recipientId)?.name ?? reminder.recipientId) + "</b></li>",
+    )
+    .join("");
+  return (
+    '<div class="report-reminders-wrap" data-report-reminders-block><h2 class="report-title">Напоминания и эскалация</h2>' +
+    '<p class="muted">Срок истекает в пределах 72 часов — напоминание исполнителю; просрочено — эскалация руководителю. Одна рассылка в день на обращение.</p>' +
+    (items === "" ? '<p class="muted">Напоминаний нет: обращения в запасе, закрыты или без срока.</p>' : '<ol class="report-reminders">' + items + "</ol>") +
+    "</div>"
+  );
+};
+
+export const renderReportPage = (
+  report: AppealsReport,
+  period: ReportPeriod,
+  presetId: string,
+  reminders: readonly Reminder[] = [],
+): string =>
   '<section class="report" data-report>' +
   '<h1 class="report-heading">Отчёт по обращениям</h1>' +
   '<p class="muted">Период: ' + day(period.from) + " — " + day(period.to) + " · состояния сроков на день демонстрации " + day(DEMO_NOW) + "</p>" +
@@ -91,5 +116,6 @@ export const renderReportPage = (report: AppealsReport, period: ReportPeriod, pr
   renderReportSummary(report) +
   renderReportChannels(report) +
   renderReportOverdue(report) +
+  renderReportReminders(reminders) +
   '<p class="muted report-note">Выгрузка формируется в браузере, никуда не отправляется. Кто выгружал отчёт — видно в журнале доступа.</p>' +
   "</section>";

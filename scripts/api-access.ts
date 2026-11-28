@@ -8,6 +8,7 @@ import { buildTelegramReply } from "../src/core/channels/telegram.ts";
 import { buildVkReply } from "../src/core/channels/vk.ts";
 import { replyMode } from "../src/core/channels/whatsapp.ts";
 import { buildAppealsReport, reportToCsv } from "../src/core/appeals-report.ts";
+import { buildReminders } from "../src/core/reminders.ts";
 import { listAppeals, setStatus, type AppealStatus, type AppealStream, type ChannelId, type IntakeFilter, type IntakeStore } from "../src/core/intake.ts";
 import { enqueue, type Outbox, type OutboxPayload } from "../src/core/outbox.ts";
 import { json, readJson } from "./api-handlers.ts";
@@ -143,4 +144,36 @@ export const reportResponse = (store: IntakeStore, operator: Operator, url: URL,
     });
   }
   return json(report);
+};
+
+/**
+ * Уже разосланные напоминания ищем в журнале: он и есть источник истины о рассылке.
+ * День зашит в сам ключ (kind:номер:день), поэтому сравнивать отметки времени не нужно —
+ * в журнале остаётся настоящий момент отправки, а не логический день расчёта.
+ */
+const sentKeysOf = (audit: AuditLog): ReadonlySet<string> =>
+  new Set(audit.entries.filter((entry) => entry.action === "notify").map((entry) => entry.entityId));
+
+export const remindersResponse = (store: IntakeStore, operator: Operator, url: URL, audit: AuditLog): Response => {
+  const now = url.searchParams.get("now") ?? nowIso();
+  const items = buildReminders(visibleAppeals(operator, store.appeals), now, sentKeysOf(audit));
+  return json({ total: items.length, items });
+};
+
+/** Прогон рассылки: напоминания уходят получателям, факт отправки пишется в журнал. */
+export const dispatchReminders = (store: IntakeStore, operator: Operator, url: URL, audit: AuditLog): Response => {
+  const now = url.searchParams.get("now") ?? nowIso();
+  const items = buildReminders(visibleAppeals(operator, store.appeals), now, sentKeysOf(audit));
+  for (const reminder of items) {
+    recordAudit(audit, {
+      at: nowIso(),
+      actorId: operator.id,
+      actorRole: operator.role,
+      action: "notify",
+      entity: "appeal",
+      entityId: reminder.dedupeKey,
+      details: reminder.kind + " → " + reminder.recipientId,
+    });
+  }
+  return json({ sent: items.length, items });
 };

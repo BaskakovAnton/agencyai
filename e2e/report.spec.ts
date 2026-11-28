@@ -34,6 +34,18 @@ test.describe("Отчёт по обращениям", () => {
     expect(download.suggestedFilename()).toContain("appeals-report");
   });
 
+  test("напоминания и эскалация: получатель и причина", async ({ page }) => {
+    await page.goto("/#report");
+    const block = page.locator("[data-report-reminders-block]");
+    await expect(block).toBeVisible();
+    await expect(block).toContainText("Напоминания и эскалация");
+    await expect(block).toContainText("72 часов");
+    const first = block.locator("[data-report-reminder]").first();
+    await expect(first).toContainText("эскалация");
+    await expect(first).toContainText("Руководитель");
+    await expect(first).toContainText("Просрочено");
+  });
+
   test("отчёт открывается из навигации", async ({ page }) => {
     await page.goto("/#dashboard");
     await page.locator('[data-nav="report"]').click();

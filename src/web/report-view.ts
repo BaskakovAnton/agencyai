@@ -1,4 +1,5 @@
 import { buildAppealsReport, reportToCsv } from "../core/appeals-report.ts";
+import { buildReminders } from "../core/reminders.ts";
 import { toReportAppeals } from "../data/inbox-demo.ts";
 import { REPORT_PRESETS, renderReportPage } from "./report-html.ts";
 
@@ -11,7 +12,8 @@ export const mountReport = (root: HTMLElement): void => {
   const paint = (): void => {
     const preset = presetOf();
     const report = buildAppealsReport(toReportAppeals(), preset.period, preset.now);
-    root.innerHTML = renderReportPage(report, preset.period, presetId);
+    const reminders = buildReminders(report.rows.map((row) => row.appeal), preset.now);
+    root.innerHTML = renderReportPage(report, preset.period, presetId, reminders);
   };
 
   const downloadCsv = (): void => {

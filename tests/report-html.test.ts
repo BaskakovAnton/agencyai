@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { buildAppealsReport } from "../src/core/appeals-report.ts";
 import { INBOX_APPEALS, toReportAppeals } from "../src/data/inbox-demo.ts";
+import { buildReminders } from "../src/core/reminders.ts";
 import { REPORT_PRESETS, renderReportPage } from "../src/web/report-html.ts";
 
 const now = "2026-01-02T12:00:00.000Z";
@@ -37,4 +38,21 @@ test("просроченные перечислены с номером и ср�
   const html = renderReportPage(empty, period, "all");
   expect(html).toContain("Нет данных за период");
   expect(html).toContain("Просрочено");
+});
+
+test("напоминания и эскалация: получатель назван, пустой список объясняется", () => {
+  const reminders = buildReminders(report.rows.map((row) => row.appeal), now);
+  const html = renderReportPage(report, period, "2026-01", reminders);
+  expect(html).toContain("data-report-reminders-block");
+  expect(html).toContain("Просрочено");
+  expect(html).toContain("Руководитель");
+  expect(html).toContain("эскалация");
+  const quiet = renderReportPage(report, period, "2026-01", []);
+  expect(quiet).toContain("Напоминаний нет");
+});
+
+test("в демонстрационном наборе есть просроченное официальное обращение", () => {
+  const overdue = report.rows.filter((row) => row.state === "overdue");
+  expect(overdue.length).toBeGreaterThan(0);
+  expect(overdue[0]?.appeal.stream).toBe("official");
 });
