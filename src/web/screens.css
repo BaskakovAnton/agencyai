@@ -209,3 +209,6 @@
 .report-reminders { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
 .report-reminder { margin-bottom: 4px; }
 .report-reminder-kind { display: inline-block; padding: 1px 8px; border: 1px solid var(--color-border); border-radius: 999px; font-size: 12px; color: var(--color-text-muted); }
+
+/* Печатная шапка появляется только на бумаге: правило живёт здесь, потому что print.css подключён лишь для печати. */
+.print-only { display: none; }
