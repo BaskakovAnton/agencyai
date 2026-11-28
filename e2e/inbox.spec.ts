@@ -40,3 +40,38 @@ test.describe("Входящие: единый список каналов", () =
     await expect(page.locator("[data-inbox-list]")).toBeVisible();
   });
 });
+
+test.describe("Входящие: доступ по ролям", () => {
+  test("помощник видит только свои обращения, руководитель — все", async ({ page }) => {
+    await page.goto("/#inbox");
+    const all = await page.locator("[data-inbox-row]").count();
+    expect(all).toBeGreaterThan(10);
+    await page.locator('[data-inbox-operator="assistant-1"]').click();
+    const mine = await page.locator("[data-inbox-row]").count();
+    expect(mine).toBeGreaterThan(0);
+    expect(mine).toBeLessThan(all);
+    await expect(page.locator("[data-inbox-notice]")).toContainText("только назначенные");
+    await expect(page.locator("[data-inbox]")).toContainText("Помощник 1");
+  });
+
+  test("журнал доступа виден только руководителю и наполняется при переключении", async ({ page }) => {
+    await page.goto("/#inbox");
+    await page.locator('[data-inbox-operator="assistant-1"]').click();
+    await expect(page.locator("[data-inbox-audit]")).toHaveCount(0);
+    await page.locator('[data-inbox-operator="supervisor"]').click();
+    const audit = page.locator("[data-inbox-audit]");
+    await expect(audit).toBeVisible();
+    await expect(audit).toContainText("Помощник 1");
+    await expect(page.locator("[data-inbox-notice]")).toContainText("все обращения");
+  });
+
+  test("фильтры работают и для помощника", async ({ page }) => {
+    await page.goto("/#inbox");
+    await page.locator('[data-inbox-operator="assistant-1"]').click();
+    const before = await page.locator("[data-inbox-row]").count();
+    await page.locator('[data-inbox-filter="status"][data-inbox-value="answered"]').click();
+    const after = await page.locator("[data-inbox-row]").count();
+    expect(after).toBeLessThanOrEqual(before);
+    if (after === 0) await expect(page.locator("[data-empty-state]")).toBeVisible();
+  });
+});

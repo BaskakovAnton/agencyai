@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { createIntakeStore, receiveMessage } from "../src/core/intake.ts";
 import { createOutbox } from "../src/core/outbox.ts";
+import { createAuditLog } from "../src/core/audit.ts";
 import { signWhatsAppBody } from "../src/core/channels/whatsapp.ts";
 import { CHANNEL_SECRETS, handleRequest } from "../scripts/api-server.ts";
 
@@ -147,14 +148,14 @@ test("список, карточка и смена статуса через API
     new Request("http://local/api/appeals/" + number + "/status", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ status: "in_progress", assignee: "помощник-1" }),
+      body: JSON.stringify({ status: "in_progress", assignee: "assistant-1" }),
     }),
     store,
   );
   expect(moved.status).toBe(200);
   const updated = (await moved.json()) as { status: string; assignee: string };
   expect(updated.status).toBe("in_progress");
-  expect(updated.assignee).toBe("помощник-1");
+  expect(updated.assignee).toBe("assistant-1");
   expect((await handleRequest(new Request("http://local/api/appeals/ОБ-9999"), store)).status).toBe(404);
   expect((await handleRequest(new Request("http://local/nope"), store)).status).toBe(404);
 });
@@ -216,4 +217,82 @@ test("вне 24-часового окна WhatsApp ответ уходит ша�
     outbox,
   );
   expect(missing.status).toBe(404);
+});
+
+test("доступ: помощник видит только свои обращения, не читает журнал и не меняет чужое", async () => {
+  const store = createIntakeStore();
+  const outbox = createOutbox();
+  const audit = createAuditLog();
+  const assign = async (number: string, assignee: string): Promise<number> => {
+    const response = await handleRequest(
+      new Request("http://local/api/appeals/" + number + "/status", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ status: "in_progress", assignee }),
+      }),
+      store,
+      outbox,
+      audit,
+    );
+    return response.status;
+  };
+  const first = (await (await handleRequest(json(operational), store, outbox, audit)).json()) as { publicNumber: string };
+  expect(await assign(first.publicNumber, "assistant-1")).toBe(200);
+  // Другой гражданин: иначе ядро объединит сообщения в одно обращение.
+  const second = (await (await handleRequest(json({ ...operational, name: "Петров Пётр", contact: "petrov@example.ru" }), store, outbox, audit)).json()) as { publicNumber: string };
+  expect(await assign(second.publicNumber, "assistant-2")).toBe(200);
+
+  const asAssistant = await handleRequest(
+    new Request("http://local/api/appeals", { headers: { "x-operator": "assistant-1" } }),
+    store,
+    outbox,
+    audit,
+  );
+  const list = (await asAssistant.json()) as { total: number; items: { publicNumber: string }[] };
+  expect(list.total).toBe(1);
+  expect(list.items[0]?.publicNumber).toBe(first.publicNumber);
+
+  const forbidden = await handleRequest(
+    new Request("http://local/api/audit", { headers: { "x-operator": "assistant-1" } }),
+    store,
+    outbox,
+    audit,
+  );
+  expect(forbidden.status).toBe(403);
+
+  const allowed = await handleRequest(
+    new Request("http://local/api/audit", { headers: { "x-operator": "supervisor" } }),
+    store,
+    outbox,
+    audit,
+  );
+  expect(allowed.status).toBe(200);
+  const entries = (await allowed.json()) as { entries: { action: string; actorId: string }[] };
+  expect(entries.entries.length).toBeGreaterThanOrEqual(2);
+  expect(entries.entries.some((entry) => entry.action === "status")).toBe(true);
+
+  const foreign = await handleRequest(
+    new Request("http://local/api/appeals/" + second.publicNumber + "/status", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-operator": "assistant-1" },
+      body: JSON.stringify({ status: "closed" }),
+    }),
+    store,
+    outbox,
+    audit,
+  );
+  expect(foreign.status).toBe(403);
+
+  const own = await handleRequest(
+    new Request("http://local/api/appeals/" + first.publicNumber + "/reply", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-operator": "assistant-1" },
+      body: JSON.stringify({ text: "Ответ по существу" }),
+    }),
+    store,
+    outbox,
+    audit,
+  );
+  expect(own.status).toBe(200);
+  expect(audit.entries.some((entry) => entry.action === "reply" && entry.actorId === "assistant-1")).toBe(true);
 });

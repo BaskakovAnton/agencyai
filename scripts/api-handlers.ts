@@ -3,8 +3,8 @@
  * Вынесены из scripts/api-server.ts ради лимита строк; разбор каналов — в src/core/channels/*.
  */
 import { validateAppeal, type AppealDraft } from "../src/core/appeal.ts";
-import { TELEGRAM_SECRET_HEADER, buildTelegramReply, parseTelegramUpdate, verifyTelegramSecret } from "../src/core/channels/telegram.ts";
-import { buildVkReply, parseVkEvent, verifyVkSecret } from "../src/core/channels/vk.ts";
+import { TELEGRAM_SECRET_HEADER, parseTelegramUpdate, verifyTelegramSecret } from "../src/core/channels/telegram.ts";
+import { parseVkEvent, verifyVkSecret } from "../src/core/channels/vk.ts";
 import { WHATSAPP_SIGNATURE_HEADER, parseWhatsAppPayload, replyMode, verifyWhatsAppSignature } from "../src/core/channels/whatsapp.ts";
 import {
   CHANNEL_TITLES,
@@ -18,7 +18,6 @@ import {
   type IntakeMessage,
   type IntakeStore,
 } from "../src/core/intake.ts";
-import { createOutbox, dueItems, enqueue, markSent, outboxStats, type Outbox, type OutboxPayload } from "../src/core/outbox.ts";
 
 /** Секреты прототипа. В рабочей версии — из окружения и хранилища секретов, не из кода. */
 export const CHANNEL_SECRETS = {
@@ -129,32 +128,3 @@ export const ingest = async (request: Request, store: IntakeStore, channel: Chan
   });
 };
 
-/** Ответ в канал: у WhatsApp вне 24-часового окна свободный текст запрещён — уходит шаблон. */
-const replyPayload = (channel: ChannelId, peer: string, text: string, mode: "free" | "template"): OutboxPayload => {
-  if (channel === "telegram") return buildTelegramReply(text);
-  if (channel === "vk") return buildVkReply(peer, text);
-  if (channel === "whatsapp") {
-    return mode === "template"
-      ? { method: "POST /messages (template)", body: JSON.stringify({ to: peer, template: "appeal_status", text }) }
-      : { method: "POST /messages", body: JSON.stringify({ to: peer, type: "text", text }) };
-  }
-  if (channel === "max") return { method: "POST /messages", body: JSON.stringify({ text }) };
-  if (channel === "ok") return { method: "messages.send", body: JSON.stringify({ text }) };
-  return { method: "email", body: JSON.stringify({ to: peer, text }) };
-};
-
-export const sendReply = async (request: Request, store: IntakeStore, outbox: Outbox, number: string): Promise<Response> => {
-  const appeal = store.appeals.find((item) => item.publicNumber === number);
-  if (appeal === undefined) return json({ error: "Обращение не найдено." }, 404);
-  const body = await readJson(request);
-  if (body === null) return json({ error: "Ожидается JSON." }, 400);
-  const text = String(body.text ?? "").trim();
-  if (text === "") return json({ error: "Пустой текст ответа." }, 400);
-  const now = new Date().toISOString();
-  const lastInboundAt = appeal.messages.at(-1)?.receivedAt ?? "";
-  const mode = appeal.channel === "whatsapp" ? replyMode(lastInboundAt, now) : "free";
-  const peer = appeal.messages.at(-1)?.authorExternalId ?? appeal.contact;
-  const payload = replyPayload(appeal.channel, peer, text, mode);
-  const item = enqueue(outbox, number, appeal.channel, payload, now);
-  return json({ queued: true, mode, itemId: item.id, method: payload.method });
-};

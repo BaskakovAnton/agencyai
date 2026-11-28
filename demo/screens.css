@@ -184,3 +184,10 @@
 .inbox-subject { font-weight: 600; }
 .inbox-meta { color: var(--color-text-muted); font-size: 12.5px; }
 .inbox-note { margin-top: 14px; }
+
+/* Входящие: оператор, подпись видимости и журнал доступа. */
+.inbox-operators { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.inbox-notice { margin: 0 0 10px; color: var(--color-text-muted); font-size: 13px; }
+.inbox-audit { margin-top: 16px; border-top: 1px solid var(--color-border); padding-top: 10px; }
+.inbox-audit-title { font-size: 15px; margin: 0; }
+.inbox-audit ol { margin: 6px 0 0; padding-left: 18px; color: var(--color-text-muted); font-size: 12.5px; }

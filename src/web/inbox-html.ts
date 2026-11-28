@@ -1,5 +1,7 @@
-import { formatDay } from "../core/timeline.ts";
+import { formatDay, formatStamp } from "../core/timeline.ts";
 import { CHANNEL_TITLES, STATUS_TITLES, STATUS_TONES, type AppealStatus, type AppealStream, type ChannelId } from "../core/intake.ts";
+import { OPERATORS, operatorById, type Operator } from "../core/access.ts";
+import type { AuditEntry } from "../core/audit.ts";
 import { inboxCounts, type InboxAppeal, type InboxFilter } from "../data/inbox-demo.ts";
 import { esc, renderBadge, renderEmptyState } from "./components.ts";
 
@@ -50,7 +52,7 @@ export const renderInboxList = (items: readonly InboxAppeal[]): string => {
   const rows = items
     .map((item) => {
       const due = item.stream === "official" && item.dueAt !== "" ? " · срок до " + formatDay(item.dueAt.slice(0, 10)) : "";
-      const who = item.assignee === "" ? "не назначено" : item.assignee;
+      const who = item.assignee === "" ? "не назначено" : (operatorById(item.assignee)?.name ?? item.assignee);
       return (
         '<article class="inbox-row" data-inbox-row="' + item.publicNumber + '">' +
         '<div class="inbox-row-head">' +
@@ -66,4 +68,36 @@ export const renderInboxList = (items: readonly InboxAppeal[]): string => {
     })
     .join("");
   return '<div class="inbox-list" data-inbox-list>' + rows + "</div>";
+};
+
+/** Переключатель оператора: от него зависят видимость и права. */
+export const renderInboxOperators = (currentId: string): string =>
+  '<div class="inbox-operators" data-inbox-operators role="group" aria-label="Оператор">' +
+  '<span class="hint">Оператор:</span>' +
+  OPERATORS.map(
+    (operator) =>
+      '<button class="chip' + (operator.id === currentId ? " on" : "") + '" data-inbox-operator="' + operator.id +
+      '" aria-pressed="' + String(operator.id === currentId) + '">' + operator.name + "</button>",
+  ).join("") +
+  "</div>";
+
+/** Подпись, что именно видит текущий оператор. */
+export const renderInboxNotice = (operator: Operator, count: number): string =>
+  '<p class="inbox-notice" data-inbox-notice>' +
+  (operator.role === "supervisor"
+    ? "Руководитель видит все обращения: " + count + "."
+    : "Помощник видит только назначенные ему обращения: " + count + ".") +
+  "</p>";
+
+/** Журнал доступа: показывается только руководителю, записи — от новых к старым. */
+export const renderInboxAudit = (operator: Operator, entries: readonly AuditEntry[]): string => {
+  if (operator.role !== "supervisor") return "";
+  const rows = entries.length === 0
+    ? '<li class="muted">Записей пока нет</li>'
+    : entries.slice(-8).reverse().map(
+        (entry) =>
+          "<li>" + formatStamp(entry.at) + " · " + (operatorById(entry.actorId)?.name ?? entry.actorId) + " · " +
+          entry.action + (entry.entityId === "" ? "" : " · " + entry.entityId) + "</li>",
+      ).join("");
+  return '<section class="inbox-audit" data-inbox-audit><h2 class="inbox-audit-title">Журнал доступа</h2><ol>' + rows + "</ol></section>";
 };

@@ -1,11 +1,14 @@
 /**
  * Заглушка приёма обращений: маршрутизация и запуск.
- * Контракты — docs/specifications/omnichannel-appeals-legal-technical.md, обработчики — scripts/api-handlers.ts.
+ * Контракты — docs/specifications/omnichannel-appeals-legal-technical.md.
+ * Обработчики — scripts/api-handlers.ts (формы и вебхуки), доступ и журнал — scripts/api-access.ts.
  * Хранилище в памяти: БД, брокер и объектное хранилище заменены, чтобы проверять контракты.
  */
-import { CHANNEL_TITLES, createIntakeStore, listAppeals, setStatus, type AppealStatus, type AppealStream, type ChannelId, type IntakeStore } from "../src/core/intake.ts";
+import { createAuditLog, type AuditLog } from "../src/core/audit.ts";
+import { CHANNEL_TITLES, createIntakeStore, type AppealStatus, type AppealStream, type ChannelId, type IntakeStore } from "../src/core/intake.ts";
 import { createOutbox, dueItems, markSent, outboxStats, type Outbox } from "../src/core/outbox.ts";
-import { formAppeal, ingest, json, readJson, sendReply } from "./api-handlers.ts";
+import { auditResponse, changeStatus, getAppeal, listVisible, operatorOf, sendReply } from "./api-access.ts";
+import { formAppeal, ingest, json } from "./api-handlers.ts";
 
 export { CHANNEL_SECRETS } from "./api-handlers.ts";
 
@@ -14,9 +17,11 @@ export const handleRequest = async (
   request: Request,
   store: IntakeStore = createIntakeStore(),
   outbox: Outbox = createOutbox(),
+  audit: AuditLog = createAuditLog(),
 ): Promise<Response> => {
   const url = new URL(request.url);
   const path = url.pathname;
+  const operator = operatorOf(request);
   if (request.method === "POST" && path === "/api/appeals") return formAppeal(request, store, null);
   if (request.method === "POST" && path === "/api/appeals/official") return formAppeal(request, store, "official");
   if (request.method === "POST" && path.startsWith("/ingest/")) {
@@ -25,30 +30,24 @@ export const handleRequest = async (
     return ingest(request, store, channel);
   }
   if (request.method === "POST" && path.endsWith("/reply")) {
-    return sendReply(request, store, outbox, decodeURIComponent(path.slice("/api/appeals/".length, -"/reply".length)));
+    return sendReply(request, store, outbox, decodeURIComponent(path.slice("/api/appeals/".length, -"/reply".length)), operator, audit);
   }
-  if (path.startsWith("/api/appeals/") && path.endsWith("/status") && request.method === "POST") {
-    const number = decodeURIComponent(path.slice("/api/appeals/".length, -"/status".length));
-    const body = await readJson(request);
-    if (body === null) return json({ error: "Ожидается JSON." }, 400);
-    const result = setStatus(store, number, String(body.status ?? "new") as AppealStatus, String(body.assignee ?? ""));
-    if (!result.ok) return json({ error: "Обращение не найдено." }, 404);
-    return json({ publicNumber: number, status: result.appeal?.status ?? "", assignee: result.appeal?.assignee ?? "" });
+  if (request.method === "POST" && path.endsWith("/status")) {
+    return changeStatus(request, store, decodeURIComponent(path.slice("/api/appeals/".length, -"/status".length)), operator, audit);
   }
+  if (request.method === "GET" && path === "/api/audit") return auditResponse(request, audit);
   if (request.method === "GET" && path === "/api/outbox") return json({ ...outboxStats(outbox), items: outbox.items });
   if (request.method === "POST" && path === "/api/outbox/process") {
-    const now = new Date().toISOString();
+    const at = new Date().toISOString();
     let sent = 0;
-    for (const item of dueItems(outbox, now)) { markSent(outbox, item.id, now); sent += 1; }
+    for (const item of dueItems(outbox, at)) { markSent(outbox, item.id, at); sent += 1; }
     return json({ sent, stats: outboxStats(outbox) });
   }
   if (request.method === "GET" && path.startsWith("/api/appeals/")) {
-    const number = decodeURIComponent(path.slice("/api/appeals/".length));
-    const found = store.appeals.find((appeal) => appeal.publicNumber === number);
-    return found === undefined ? json({ error: "Обращение не найдено." }, 404) : json(found);
+    return getAppeal(store, decodeURIComponent(path.slice("/api/appeals/".length)), operator, audit);
   }
   if (request.method === "GET" && path === "/api/appeals") {
-    const items = listAppeals(store, {
+    const items = listVisible(store, operator, {
       channel: (url.searchParams.get("channel") ?? undefined) as ChannelId | undefined,
       stream: (url.searchParams.get("stream") ?? undefined) as AppealStream | undefined,
       status: (url.searchParams.get("status") ?? undefined) as AppealStatus | undefined,
@@ -61,7 +60,8 @@ export const handleRequest = async (
 if (import.meta.main) {
   const store = createIntakeStore();
   const outbox = createOutbox();
+  const audit = createAuditLog();
   const port = Number(process.env.PORT ?? 4400);
-  Bun.serve({ port, fetch: (request: Request) => handleRequest(request, store, outbox) });
+  Bun.serve({ port, fetch: (request: Request) => handleRequest(request, store, outbox, audit) });
   console.log("приём обращений: http://127.0.0.1:" + port + "/api/appeals");
 }

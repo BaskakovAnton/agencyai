@@ -92,8 +92,8 @@
       "viewport": "wide",
       "kind": "headings",
       "severity": "metric",
-      "count": 2,
-      "detail": "H1: Входящие | H1: Входящие",
+      "count": 3,
+      "detail": "H1: Входящие | H1: Входящие | H2: Журнал доступа",
       "note": "снимок иерархии заголовков экрана для сверки"
     },
     {
@@ -229,8 +229,8 @@
       "viewport": "desktop",
       "kind": "headings",
       "severity": "metric",
-      "count": 2,
-      "detail": "H1: Входящие | H1: Входящие",
+      "count": 3,
+      "detail": "H1: Входящие | H1: Входящие | H2: Журнал доступа",
       "note": "снимок иерархии заголовков экрана для сверки"
     },
     {
@@ -366,8 +366,8 @@
       "viewport": "tablet",
       "kind": "headings",
       "severity": "metric",
-      "count": 2,
-      "detail": "H1: Входящие | H1: Входящие",
+      "count": 3,
+      "detail": "H1: Входящие | H1: Входящие | H2: Журнал доступа",
       "note": "снимок иерархии заголовков экрана для сверки"
     },
     {
@@ -503,8 +503,8 @@
       "viewport": "portrait",
       "kind": "headings",
       "severity": "metric",
-      "count": 2,
-      "detail": "H1: Входящие | H1: Входящие",
+      "count": 3,
+      "detail": "H1: Входящие | H1: Входящие | H2: Журнал доступа",
       "note": "снимок иерархии заголовков экрана для сверки"
     },
     {
@@ -640,8 +640,8 @@
       "viewport": "mobile",
       "kind": "headings",
       "severity": "metric",
-      "count": 2,
-      "detail": "H1: Входящие | H1: Входящие",
+      "count": 3,
+      "detail": "H1: Входящие | H1: Входящие | H2: Журнал доступа",
       "note": "снимок иерархии заголовков экрана для сверки"
     },
     {
