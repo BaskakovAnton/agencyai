@@ -3,7 +3,7 @@
   "info": {
     "title": "Приём обращений к депутату (прототип контрактов)",
     "version": "0.1.0",
-    "description": "Контракты из docs/specifications/omnichannel-appeals-legal-technical.md. Реализация-заглушка: scripts/api-server.ts, хранилище в памяти. Потоки: official (59-ФЗ, идентификация, срок 30 дней) и operational (без юридического статуса обращения)."
+    "description": "Контракты из docs/specifications/omnichannel-appeals-legal-technical.md. Реализация-заглушка: scripts/api-server.ts, хранилище в памяти. Потоки: official (59-ФЗ, идентификация, срок 30 дней) и operational (без юридического статуса обращения). Ответы уходят через очередь: POST /api/appeals/{number}/reply ставит элемент в outbox, вне 24-часового окна WhatsApp свободный текст запрещён — уходит шаблон."
   },
   "servers": [
     {
@@ -228,6 +228,86 @@
           }
         }
       }
+    },
+    "/api/appeals/{number}/reply": {
+      "post": {
+        "summary": "Ответ гражданину через очередь (outbox)",
+        "description": "Для WhatsApp вне 24 часов после сообщения гражданина свободный текст запрещён: mode=template и шаблон. Остальные каналы — свободный текст.",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Поставлено в очередь",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyQueued"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Обращение не найдено"
+          }
+        }
+      }
+    },
+    "/api/outbox": {
+      "get": {
+        "summary": "Состояние очереди исходящих",
+        "responses": {
+          "200": {
+            "description": "Статистика и элементы",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxStats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/outbox/process": {
+      "post": {
+        "summary": "Прогон воркера: отправить готовые элементы (в прототипе — пометить отправленными)",
+        "responses": {
+          "200": {
+            "description": "Сколько отправлено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sent": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -443,6 +523,103 @@
           },
           "publicNumber": {
             "type": "string"
+          }
+        }
+      },
+      "ReplyRequest": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "ReplyQueued": {
+        "type": "object",
+        "properties": {
+          "queued": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "free",
+              "template"
+            ]
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          }
+        }
+      },
+      "OutboxItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "appealNumber": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelId"
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sent",
+              "failed"
+            ]
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "nextAttemptAt": {
+            "type": "string"
+          },
+          "lastError": {
+            "type": "string"
+          }
+        }
+      },
+      "OutboxStats": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "sent": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutboxItem"
+            }
           }
         }
       }

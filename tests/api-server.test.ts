@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
-import { createIntakeStore } from "../src/core/intake.ts";
+import { createIntakeStore, receiveMessage } from "../src/core/intake.ts";
+import { createOutbox } from "../src/core/outbox.ts";
+import { signWhatsAppBody } from "../src/core/channels/whatsapp.ts";
 import { CHANNEL_SECRETS, handleRequest } from "../scripts/api-server.ts";
 
 const json = (body: unknown, headers: Record<string, string> = {}): Request =>
@@ -117,11 +119,12 @@ test("вебхуки MAX и WhatsApp: без подписи/токена 403, с
     store,
   );
   expect(waNo.status).toBe(403);
+  const waBody = JSON.stringify({ entry: [{ changes: [{ value: { messages: [{ id: "wamid.1", from: "79990000000", text: { body: "Здравствуйте" } }] } }] }] });
   const waOk = await handleRequest(
     new Request("http://local/ingest/whatsapp", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-hub-signature-256": "sha256=deadbeef" },
-      body: JSON.stringify({ entry: [{ changes: [{ value: { messages: [{ id: "wamid.1", from: "79990000000", text: { body: "Здравствуйте" } }] } }] }] }),
+      headers: { "content-type": "application/json", "x-hub-signature-256": signWhatsAppBody(waBody, CHANNEL_SECRETS.whatsapp) },
+      body: waBody,
     }),
     store,
   );
@@ -154,4 +157,63 @@ test("список, карточка и смена статуса через API
   expect(updated.assignee).toBe("помощник-1");
   expect((await handleRequest(new Request("http://local/api/appeals/ОБ-9999"), store)).status).toBe(404);
   expect((await handleRequest(new Request("http://local/nope"), store)).status).toBe(404);
+});
+
+test("ответ в канал ставится в очередь и уходит воркеру", async () => {
+  const store = createIntakeStore();
+  const outbox = createOutbox();
+  const created = await handleRequest(json({ ...operational, text: "Прошу помочь с освещением во дворе." }), store, outbox);
+  const number = ((await created.json()) as { publicNumber: string }).publicNumber;
+  const reply = await handleRequest(
+    new Request("http://local/api/appeals/" + number + "/reply", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "Принято в работу, ответим в течение дня." }),
+    }),
+    store,
+    outbox,
+  );
+  expect(reply.status).toBe(200);
+  const queued = (await reply.json()) as { queued: boolean; mode: string; itemId: string };
+  expect(queued.queued).toBe(true);
+  expect(queued.mode).toBe("free");
+  const stats = (await (await handleRequest(new Request("http://local/api/outbox"), store, outbox)).json()) as {
+    pending: number;
+    byChannel: Record<string, number>;
+  };
+  expect(stats.pending).toBe(1);
+  expect(stats.byChannel.form).toBe(1);
+  const processed = await handleRequest(new Request("http://local/api/outbox/process", { method: "POST" }), store, outbox);
+  expect(((await processed.json()) as { sent: number }).sent).toBe(1);
+});
+
+test("вне 24-часового окна WhatsApp ответ уходит шаблоном", async () => {
+  const store = createIntakeStore();
+  const outbox = createOutbox();
+  receiveMessage(store, {
+    channel: "whatsapp",
+    externalMessageId: "wamid.9",
+    authorExternalId: "79990000000",
+    text: "Здравствуйте, вопрос по двору",
+    receivedAt: "2026-01-01T10:00:00.000Z",
+  });
+  const number = store.appeals[0]?.publicNumber ?? "";
+  const reply = await handleRequest(
+    new Request("http://local/api/appeals/" + number + "/reply", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "Свободный текст" }),
+    }),
+    store,
+    outbox,
+  );
+  const queued = (await reply.json()) as { mode: string };
+  expect(queued.mode).toBe("template");
+  expect(outbox.items[0]?.payload.method).toContain("template");
+  const missing = await handleRequest(
+    new Request("http://local/api/appeals/ОБ-9999/reply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: "текст" }) }),
+    store,
+    outbox,
+  );
+  expect(missing.status).toBe(404);
 });
