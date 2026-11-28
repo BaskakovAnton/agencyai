@@ -79,6 +79,11 @@ export const renderReportOverdue = (report: AppealsReport): string => {
   );
 };
 
+/** Печатная шапка: бренд, раздел и честная пометка о демонстрации. */
+export const renderPrintHeader = (section: string, details: string): string =>
+  '<div class="print-only print-header" data-print-header><b>ДЕПУТАТ 360° · ПРИЁМНАЯ ДЕПУТАТА</b><span>' + esc(section) + " · " + esc(details) +
+  '</span><span>Демонстрационная версия: данные вымышленные, документ не является официальным.</span></div>';
+
 /** Напоминания и эскалации: кто получит и почему. */
 export const renderReportReminders = (reminders: readonly Reminder[]): string => {
   const items = reminders
@@ -104,6 +109,7 @@ export const renderReportPage = (
   reminders: readonly Reminder[] = [],
 ): string =>
   '<section class="report" data-report>' +
+  renderPrintHeader("Отчёт по обращениям", "состояния сроков на " + day(DEMO_NOW)) +
   '<h1 class="report-heading">Отчёт по обращениям</h1>' +
   '<p class="muted">Период: ' + day(period.from) + " — " + day(period.to) + " · состояния сроков на день демонстрации " + day(DEMO_NOW) + "</p>" +
   '<div class="report-periods" data-report-periods role="group" aria-label="Период отчёта">' +

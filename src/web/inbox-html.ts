@@ -1,6 +1,7 @@
 import { formatDay, formatStamp } from "../core/timeline.ts";
 import { CHANNEL_TITLES, STATUS_TITLES, STATUS_TONES, type AppealStatus, type AppealStream, type ChannelId } from "../core/intake.ts";
 import { OPERATORS, operatorById, type Operator } from "../core/access.ts";
+import { renderPrintHeader } from "./report-html.ts";
 import type { AuditEntry } from "../core/audit.ts";
 import { inboxCounts, type InboxAppeal, type InboxFilter } from "../data/inbox-demo.ts";
 import { esc, renderBadge, renderEmptyState } from "./components.ts";
@@ -67,7 +68,12 @@ export const renderInboxList = (items: readonly InboxAppeal[]): string => {
       );
     })
     .join("");
-  return '<div class="inbox-list" data-inbox-list>' + rows + "</div>";
+  return (
+    '<div class="inbox-list" data-inbox-list>' +
+    renderPrintHeader("Входящие", "обращений: " + items.length) +
+    rows +
+    "</div>"
+  );
 };
 
 /** Переключатель оператора: от него зависят видимость и права. */

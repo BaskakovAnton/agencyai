@@ -23,3 +23,19 @@
   #view .event-list { display: block !important; }
   #view .kpis, #view .operations { display: block !important; }
 }
+
+/* B1: входящие и отчёт печатаются без управляющих элементов, строки не рвутся по страницам. */
+@media print {
+  #view .inbox-filters, #view .inbox-operators, #view .inbox-audit, #view .inbox-note,
+  #view .report-periods, #view .report-note { display: none !important; }
+  #view .inbox-list, #view .report-cards, #view .report-reminders-wrap { display: block !important; }
+  #view .inbox-row, #view .report-card, #view .report-reminder, #view .report-table tr { break-inside: avoid; border-color: #999 !important; background: #fff !important; }
+  #view .inbox-row { margin-bottom: 3mm; }
+  #view .inbox-meta, #view .inbox-notice { color: #333 !important; }
+  #view .print-only { display: block !important; }
+}
+
+.print-only { display: none; }
+.print-header { margin-bottom: 6mm; border-bottom: 1px solid #999; padding-bottom: 2mm; }
+.print-header b { display: block; font-size: 14px; }
+.print-header span { display: block; font-size: 12px; color: var(--color-text-muted); }
