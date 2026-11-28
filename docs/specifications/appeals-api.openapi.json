@@ -3,7 +3,7 @@
   "info": {
     "title": "Приём обращений к депутату (прототип контрактов)",
     "version": "0.1.0",
-    "description": "Контракты из docs/specifications/omnichannel-appeals-legal-technical.md. Реализация-заглушка: scripts/api-server.ts, хранилище в памяти. Потоки: official (59-ФЗ, идентификация, срок 30 дней) и operational (без юридического статуса обращения). Ответы уходят через очередь: POST /api/appeals/{number}/reply ставит элемент в outbox, вне 24-часового окна WhatsApp свободный текст запрещён — уходит шаблон."
+    "description": "Контракты из docs/specifications/omnichannel-appeals-legal-technical.md. Реализация-заглушка: scripts/api-server.ts, хранилище в памяти. Потоки: official (59-ФЗ, идентификация, срок 30 дней) и operational (без юридического статуса обращения). Ответы уходят через очередь: POST /api/appeals/{number}/reply ставит элемент в outbox, вне 24-часового окна WhatsApp свободный текст запрещён — уходит шаблон. Защита формы: лимит частоты по адресу клиента (429 с retryAfterMs), капча после 3 отправок, вложения — до 3 файлов до 10 МБ (PDF, JPEG, PNG) и выдача сотруднику только после чистого вердикта проверки."
   },
   "servers": [
     {
@@ -42,6 +42,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Слишком часто: повторите позже",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "retryAfterMs": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
@@ -305,6 +323,119 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/appeals/{number}/attachments": {
+      "post": {
+        "summary": "Загрузка вложения с проверкой правил",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Принято на проверку",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Нарушены правила файла"
+          },
+          "403": {
+            "description": "Обращение не назначено на вас"
+          }
+        }
+      }
+    },
+    "/api/attachments/{id}": {
+      "get": {
+        "summary": "Получение вложения сотрудником",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Файл проверен"
+          },
+          "404": {
+            "description": "Не найдено"
+          },
+          "409": {
+            "description": "Проверка не завершена или файл заражён"
+          }
+        }
+      }
+    },
+    "/api/attachments/{id}/scan": {
+      "post": {
+        "summary": "Вердикт проверки (в прототипе — воркер антивируса)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "clean",
+                      "infected",
+                      "failed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Вердикт записан"
+          },
+          "404": {
+            "description": "Не найдено"
           }
         }
       }
@@ -620,6 +751,51 @@
             "items": {
               "$ref": "#/components/schemas/OutboxItem"
             }
+          }
+        }
+      },
+      "AttachmentUpload": {
+        "type": "object",
+        "required": [
+          "name",
+          "mime",
+          "size"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "maximum": 10485760
+          }
+        }
+      },
+      "AttachmentCreated": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "clean",
+              "infected",
+              "failed"
+            ]
           }
         }
       }

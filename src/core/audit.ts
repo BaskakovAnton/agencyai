@@ -4,7 +4,7 @@
  */
 export const AUDIT_DETAIL_MAX = 120;
 
-export type AuditAction = "view" | "assign" | "status" | "reply" | "export" | "login";
+export type AuditAction = "view" | "assign" | "status" | "reply" | "upload" | "export" | "login";
 
 export interface AuditEntry {
   readonly at: string;

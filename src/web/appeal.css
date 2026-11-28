@@ -20,6 +20,7 @@
 .field-check input { margin-top: 3px; width: 18px; height: 18px; }
 .field-check label { font-weight: 400; }
 .field-check .field-error { grid-column: 2; }
+.appeal-rules { margin: 0; color: var(--color-text-muted); font-size: 12.5px; }
 .appeal-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 4px; }
 .appeal-warn { border-left: 3px solid var(--color-warning-text); background: var(--color-warning-bg); padding: 10px 12px; border-radius: 8px; font-size: 13px; }
 .appeal-summary { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 12px; margin: 0 0 14px; font-size: 13px; }

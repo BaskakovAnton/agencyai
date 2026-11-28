@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { createIntakeStore, receiveMessage } from "../src/core/intake.ts";
 import { createOutbox } from "../src/core/outbox.ts";
 import { createAuditLog } from "../src/core/audit.ts";
+import { CAPTCHA_AFTER, createRateLimiter, RATE_LIMITS } from "../src/core/guard.ts";
 import { signWhatsAppBody } from "../src/core/channels/whatsapp.ts";
 import { CHANNEL_SECRETS, handleRequest } from "../scripts/api-server.ts";
 
@@ -295,4 +296,102 @@ test("доступ: помощник видит только свои обращ
   );
   expect(own.status).toBe(200);
   expect(audit.entries.some((entry) => entry.action === "reply" && entry.actorId === "assistant-1")).toBe(true);
+});
+
+test("лимит частоты: шестой запрос формы получает 429 с подсказкой", async () => {
+  const store = createIntakeStore();
+  const outbox = createOutbox();
+  const audit = createAuditLog();
+  const limiter = createRateLimiter(RATE_LIMITS.form.windowMs, RATE_LIMITS.form.limit);
+  const post = (over: Record<string, unknown> = {}) =>
+    handleRequest(json({ ...operational, captchaToken: "captcha-token-123", ...over }), store, outbox, audit, limiter);
+  for (let attempt = 0; attempt < RATE_LIMITS.form.limit; attempt += 1) {
+    const response = await post({ contact: "user" + attempt + "@example.ru" });
+    expect(response.status).toBe(201);
+  }
+  const denied = await post({ contact: "user-extra@example.ru" });
+  expect(denied.status).toBe(429);
+  const body = (await denied.json()) as { error: string; retryAfterMs: number };
+  expect(body.retryAfterMs).toBeGreaterThan(0);
+  expect(body.error.toLowerCase()).toContain("слишком часто");
+});
+
+test("капча: после порога попыток форма требует токен", async () => {
+  const store = createIntakeStore();
+  const outbox = createOutbox();
+  const audit = createAuditLog();
+  const limiter = createRateLimiter(RATE_LIMITS.form.windowMs, RATE_LIMITS.form.limit);
+  for (let attempt = 0; attempt < CAPTCHA_AFTER; attempt += 1) {
+    await handleRequest(json({ ...operational, contact: "cap" + attempt + "@example.ru" }), store, outbox, audit, limiter);
+  }
+  const without = await handleRequest(json({ ...operational, contact: "cap-new@example.ru" }), store, outbox, audit, limiter);
+  expect(without.status).toBe(400);
+  expect(((await without.json()) as { error: string }).error).toContain("капча");
+  const withToken = await handleRequest(
+    json({ ...operational, contact: "cap-new@example.ru", captchaToken: "captcha-token-123" }),
+    store,
+    outbox,
+    audit,
+    limiter,
+  );
+  expect(withToken.status).toBe(201);
+});
+
+test("вложения: правила проверяются, файл не выдаётся до вердикта", async () => {
+  const store = createIntakeStore();
+  const outbox = createOutbox();
+  const audit = createAuditLog();
+  const created = (await (await handleRequest(json(operational), store, outbox, audit)).json()) as { publicNumber: string };
+  const upload = (body: Record<string, unknown>) =>
+    handleRequest(
+      new Request("http://local/api/appeals/" + created.publicNumber + "/attachments", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      store,
+      outbox,
+      audit,
+    );
+  const bad = await upload({ name: "скрипт.exe", mime: "application/x-msdownload", size: 1024 });
+  expect(bad.status).toBe(400);
+  expect(((await bad.json()) as { error: string }).error.toLowerCase()).toContain("недопустимый тип");
+
+  const good = await upload({ name: "акт.pdf", mime: "application/pdf", size: 2048 });
+  expect(good.status).toBe(201);
+  const record = (await good.json()) as { id: string; status: string };
+  expect(record.status).toBe("pending");
+
+  const beforeScan = await handleRequest(new Request("http://local/api/attachments/" + record.id), store, outbox, audit);
+  expect(beforeScan.status).toBe(409);
+  expect(((await beforeScan.json()) as { error: string }).error).toContain("проверка");
+
+  const scan = await handleRequest(
+    new Request("http://local/api/attachments/" + record.id + "/scan", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ status: "clean" }),
+    }),
+    store,
+    outbox,
+    audit,
+  );
+  expect(scan.status).toBe(200);
+  const afterScan = await handleRequest(new Request("http://local/api/attachments/" + record.id), store, outbox, audit);
+  expect(afterScan.status).toBe(200);
+
+  const infected = (await (await upload({ name: "счёт.pdf", mime: "application/pdf", size: 1024 })).json()) as { id: string };
+  await handleRequest(
+    new Request("http://local/api/attachments/" + infected.id + "/scan", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ status: "infected" }),
+    }),
+    store,
+    outbox,
+    audit,
+  );
+  const blocked = await handleRequest(new Request("http://local/api/attachments/" + infected.id), store, outbox, audit);
+  expect(blocked.status).toBe(409);
+  expect(((await blocked.json()) as { error: string }).error).toContain("зараж");
 });

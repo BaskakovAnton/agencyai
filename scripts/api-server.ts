@@ -6,8 +6,9 @@
  */
 import { createAuditLog, type AuditLog } from "../src/core/audit.ts";
 import { CHANNEL_TITLES, createIntakeStore, type AppealStatus, type AppealStream, type ChannelId, type IntakeStore } from "../src/core/intake.ts";
+import { createRateLimiter, RATE_LIMITS, type RateLimiter } from "../src/core/guard.ts";
 import { createOutbox, dueItems, markSent, outboxStats, type Outbox } from "../src/core/outbox.ts";
-import { auditResponse, changeStatus, getAppeal, listVisible, operatorOf, sendReply } from "./api-access.ts";
+import { auditResponse, changeStatus, downloadAttachment, getAppeal, listVisible, operatorOf, scanAttachment, sendReply, uploadAttachment } from "./api-access.ts";
 import { formAppeal, ingest, json } from "./api-handlers.ts";
 
 export { CHANNEL_SECRETS } from "./api-handlers.ts";
@@ -18,16 +19,26 @@ export const handleRequest = async (
   store: IntakeStore = createIntakeStore(),
   outbox: Outbox = createOutbox(),
   audit: AuditLog = createAuditLog(),
+  limiter: RateLimiter = createRateLimiter(RATE_LIMITS.form.windowMs, RATE_LIMITS.form.limit),
 ): Promise<Response> => {
   const url = new URL(request.url);
   const path = url.pathname;
   const operator = operatorOf(request);
-  if (request.method === "POST" && path === "/api/appeals") return formAppeal(request, store, null);
-  if (request.method === "POST" && path === "/api/appeals/official") return formAppeal(request, store, "official");
+  if (request.method === "POST" && path === "/api/appeals") return formAppeal(request, store, null, limiter);
+  if (request.method === "POST" && path === "/api/appeals/official") return formAppeal(request, store, "official", limiter);
   if (request.method === "POST" && path.startsWith("/ingest/")) {
     const channel = path.slice("/ingest/".length) as ChannelId;
     if (!(channel in CHANNEL_TITLES)) return json({ error: "Неизвестный канал." }, 404);
     return ingest(request, store, channel);
+  }
+  if (request.method === "POST" && path.endsWith("/attachments")) {
+    return uploadAttachment(request, store, decodeURIComponent(path.slice("/api/appeals/".length, -"/attachments".length)), operator, audit);
+  }
+  if (request.method === "POST" && path.endsWith("/scan")) {
+    return scanAttachment(request, decodeURIComponent(path.slice("/api/attachments/".length, -"/scan".length)));
+  }
+  if (request.method === "GET" && path.startsWith("/api/attachments/")) {
+    return downloadAttachment(decodeURIComponent(path.slice("/api/attachments/".length)));
   }
   if (request.method === "POST" && path.endsWith("/reply")) {
     return sendReply(request, store, outbox, decodeURIComponent(path.slice("/api/appeals/".length, -"/reply".length)), operator, audit);
@@ -61,7 +72,8 @@ if (import.meta.main) {
   const store = createIntakeStore();
   const outbox = createOutbox();
   const audit = createAuditLog();
+  const limiter = createRateLimiter(RATE_LIMITS.form.windowMs, RATE_LIMITS.form.limit);
   const port = Number(process.env.PORT ?? 4400);
-  Bun.serve({ port, fetch: (request: Request) => handleRequest(request, store, outbox, audit) });
+  Bun.serve({ port, fetch: (request: Request) => handleRequest(request, store, outbox, audit, limiter) });
   console.log("приём обращений: http://127.0.0.1:" + port + "/api/appeals");
 }

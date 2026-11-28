@@ -3,6 +3,7 @@
  * Вынесены из scripts/api-server.ts ради лимита строк; разбор каналов — в src/core/channels/*.
  */
 import { validateAppeal, type AppealDraft } from "../src/core/appeal.ts";
+import { allowRequest, captchaRequired, verifyCaptcha, type RateLimiter } from "../src/core/guard.ts";
 import { TELEGRAM_SECRET_HEADER, parseTelegramUpdate, verifyTelegramSecret } from "../src/core/channels/telegram.ts";
 import { parseVkEvent, verifyVkSecret } from "../src/core/channels/vk.ts";
 import { WHATSAPP_SIGNATURE_HEADER, parseWhatsAppPayload, replyMode, verifyWhatsAppSignature } from "../src/core/channels/whatsapp.ts";
@@ -50,9 +51,26 @@ export const readJson = async (request: Request): Promise<Record<string, unknown
   }
 };
 
-export const formAppeal = async (request: Request, store: IntakeStore, forced: AppealStream | null): Promise<Response> => {
+/** Ключ лимита: адрес клиента. В рабочей версии — из доверенного прокси, а не из заголовка напрямую. */
+const clientKey = (request: Request): string =>
+  (request.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
+
+export const formAppeal = async (
+  request: Request,
+  store: IntakeStore,
+  forced: AppealStream | null,
+  limiter: RateLimiter,
+): Promise<Response> => {
+  const decision = allowRequest(limiter, clientKey(request), Date.now());
+  if (!decision.ok) {
+    return json({ error: "Слишком часто: попробуйте позже.", retryAfterMs: decision.retryAfterMs }, 429);
+  }
   const body = await readJson(request);
   if (body === null) return json({ error: "Ожидается JSON." }, 400);
+  if (captchaRequired(decision.used)) {
+    const token = typeof body.captchaToken === "string" ? body.captchaToken : "";
+    if (!verifyCaptcha(token)) return json({ error: "Требуется капча: подтвердите, что вы человек." }, 400);
+  }
   const stream: AppealStream = forced ?? (body.stream === "official" ? "official" : "operational");
   const identifiedBy = typeof body.identifiedBy === "string" ? body.identifiedBy : "";
   const draft: AppealDraft = {

@@ -29,6 +29,9 @@ test("оперативная форма: поля с подписями, сог�
   expect(html).not.toContain('name="identified"');
   expect(html).toContain("не является официальным обращением");
   expect(html).toContain(DEMO_NOTE);
+  expect(html).toContain("Вложения");
+  expect(html).toContain("PDF");
+  expect(html).toContain("капча");
   // Каждое поле связано с подписью.
   for (const id of ["appeal-name", "appeal-contact", "appeal-text", "appeal-consent"]) expect(html).toContain('for="' + id + '"');
 });

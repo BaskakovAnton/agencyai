@@ -7,6 +7,7 @@ import {
   type AppealStream,
   type ValidationIssue,
 } from "../core/appeal.ts";
+import { ATTACHMENT_LIMITS, CAPTCHA_AFTER } from "../core/guard.ts";
 import { esc } from "./components.ts";
 
 /** Разметка прототипа формы: выбор потока, формы двух потоков и подтверждение. */
@@ -67,6 +68,9 @@ export const renderAppealForm = (
     ? checkField("appeal-identified", "Подтверждаю идентификацию отправителя (в рабочей версии — вход через ЕСИА)", draft.identified === true, errorOf(issues, "identified"))
     : "") +
   checkField("appeal-consent", "Согласен на обработку персональных данных", draft.consent, errorOf(issues, "consent")) +
+  '<p class="appeal-rules">Вложения: до ' + ATTACHMENT_LIMITS.maxCount + " файлов, до " + ATTACHMENT_LIMITS.maxSizeBytes / 1024 / 1024 +
+  " МБ, форматы PDF, JPEG, PNG. Сотрудник получает файл только после проверки на вирусы. После " + CAPTCHA_AFTER +
+  " отправок с одного адреса потребуется капча.</p>" +
   '<div class="appeal-actions"><button type="submit" class="button">Отправить</button>' +
   '<a class="panel-link" href="#appeal">← Выбрать другой поток</a></div>' +
   "</form>" +
