@@ -18,7 +18,7 @@ export const mountInbox = (root: HTMLElement): void => {
 
   root.addEventListener("click", (event) => {
     const target = (event.target as Element | null)?.closest<HTMLElement>("[data-inbox-filter]");
-    if (target === null) return;
+    if (target === null || target === undefined) return;
     const group = target.dataset.inboxFilter as "channel" | "stream" | "status";
     const value = target.dataset.inboxValue ?? "";
     filter = { ...filter, [group]: value === "" ? undefined : value };
