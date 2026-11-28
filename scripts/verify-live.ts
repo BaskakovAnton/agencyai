@@ -77,6 +77,14 @@ if (ready) {
   await page.waitForSelector("[data-appeal-form]");
   if ((await page.locator('[name="identified"]').count()) !== 1) problems.push("в официальном потоке нет подтверждения идентификации");
 
+  // Предпосылка политики бюджета: Pages отдаёт сжатый app.js. Проверяем, а не верим.
+  const asset = await page.request.get(base + "app.js");
+  const encoding = String(asset.headers()["content-encoding"] ?? "");
+  if (!encoding.includes("gzip")) problems.push("живой app.js отдаётся без сжатия: " + (encoding === "" ? "нет заголовка" : encoding));
+  const wireKb = Number(asset.headers()["content-length"] ?? 0) / 1024;
+  if (wireKb > 0 && wireKb > 70) problems.push("сжатый app.js по сети " + Math.round(wireKb * 10) / 10 + " КБ > 70 КБ");
+  console.log("  живой app.js: " + (encoding === "" ? "без сжатия" : encoding) + (wireKb > 0 ? ", по сети " + Math.round(wireKb * 10) / 10 + " КБ" : ""));
+
   await page.goto(base + "?v=" + Date.now() + "#report");
   await page.waitForSelector("[data-report]");
   const reportText = await page.locator("[data-report]").innerText();
