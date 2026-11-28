@@ -1,16 +1,27 @@
 import { OPERATORS, operatorById, visibleAppeals, type Operator } from "../core/access.ts";
 import { createAuditLog, recordAudit } from "../core/audit.ts";
-import { inboxFiltered, type InboxFilter } from "../data/inbox-demo.ts";
+import { filterInbox, type InboxDataAppeal, type InboxDataFilter } from "../core/inbox-shape.ts";
 import { renderInboxAudit, renderInboxFilters, renderInboxList, renderInboxNotice, renderInboxOperators, renderInboxSummary } from "./inbox-html.ts";
+import { loadInboxAppeals } from "./remote-data.ts";
 
-/** Экран «Входящие»: видимость и права зависят от выбранного оператора. */
+/** Экран «Входящие»: данные грузятся файлом, видимость и права зависят от оператора. */
 export const mountInbox = (root: HTMLElement): void => {
   let operator: Operator = OPERATORS[2] as Operator;
-  let filter: InboxFilter = {};
+  let filter: InboxDataFilter = {};
   const audit = createAuditLog();
+  let items: readonly InboxDataAppeal[] | null = null;
+  let failure = "";
 
   const paint = (): void => {
-    const visible = visibleAppeals(operator, inboxFiltered(filter));
+    if (failure !== "") {
+      root.innerHTML = '<section class="inbox" data-inbox><h1 class="inbox-title">Входящие</h1><p class="muted" data-inbox-error>' + failure + "</p></section>";
+      return;
+    }
+    if (items === null) {
+      root.innerHTML = '<section class="inbox" data-inbox><h1 class="inbox-title">Входящие</h1><p class="muted" data-inbox-loading>Загружаем данные…</p></section>';
+      return;
+    }
+    const visible = visibleAppeals(operator, filterInbox(items, filter));
     root.innerHTML =
       '<section class="inbox" data-inbox>' +
       renderInboxSummary(visible) +
@@ -19,7 +30,7 @@ export const mountInbox = (root: HTMLElement): void => {
       renderInboxFilters(filter) +
       renderInboxList(visible) +
       renderInboxAudit(operator, audit.entries) +
-      '<p class="muted inbox-note">Прототип: записи демонстрационные, права — из <code>src/core/access.ts</code>, журнал ведётся в памяти страницы. ' +
+      '<p class="muted inbox-note">Прототип: записи демонстрационные (файл <code>inbox.json</code>, в бандл не входит), права — из <code>src/core/access.ts</code>, журнал ведётся в памяти страницы. ' +
       "Приём ведёт заглушка <code>bun run api:serve</code>.</p></section>";
   };
 
@@ -51,4 +62,9 @@ export const mountInbox = (root: HTMLElement): void => {
   });
 
   paint();
+  void loadInboxAppeals().then((result) => {
+    if (result.ok) items = result.appeals;
+    else failure = result.reason;
+    paint();
+  });
 };

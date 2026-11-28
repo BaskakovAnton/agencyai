@@ -1,35 +1,41 @@
-import { buildAppealsReport, reportToCsv } from "../core/appeals-report.ts";
+import { buildAppealsReport, reportToCsv, type ReportAppeal } from "../core/appeals-report.ts";
+import { toReportAppeals, type InboxDataAppeal } from "../core/inbox-shape.ts";
 import { buildReminders } from "../core/reminders.ts";
-import { toReportAppeals } from "../data/inbox-demo.ts";
 import { REPORT_PRESETS, renderReportPage } from "./report-html.ts";
-import {
-  createIndexedDbBackend,
-  exportState,
-  importState,
-  renderLocalDataPanel,
-  resetState,
-  saveCurrentState,
-} from "./local-data.ts";
+import { createIndexedDbBackend, exportState, importState, renderLocalDataPanel, resetState, saveCurrentState } from "./local-data.ts";
+import { loadInboxAppeals } from "./remote-data.ts";
 
-/** Экран «Отчёт»: сводка за период и выгрузка CSV на демонстрационном наборе. */
+/** Экран «Отчёт»: сводка, сроки и локальные данные. Набор грузится файлом, а не из бандла. */
 export const mountReport = (root: HTMLElement): void => {
   let presetId = "2026-01";
   let localMessage = "Состояние ещё не сохранялось.";
   let savedAt = "";
   const backend = createIndexedDbBackend();
+  let items: readonly InboxDataAppeal[] | null = null;
+  let failure = "";
 
   const presetOf = () => REPORT_PRESETS.find((preset) => preset.id === presetId) ?? (REPORT_PRESETS[0] as (typeof REPORT_PRESETS)[number]);
+  const appealsOf = (source: readonly InboxDataAppeal[]): readonly ReportAppeal[] => toReportAppeals(source);
 
   const paint = (): void => {
+    if (failure !== "") {
+      root.innerHTML = '<section class="report" data-report><h1 class="report-heading">Отчёт по обращениям</h1><p class="muted" data-report-error>' + failure + "</p></section>";
+      return;
+    }
+    if (items === null) {
+      root.innerHTML = '<section class="report" data-report><h1 class="report-heading">Отчёт по обращениям</h1><p class="muted" data-report-loading>Загружаем данные…</p></section>';
+      return;
+    }
     const preset = presetOf();
-    const report = buildAppealsReport(toReportAppeals(), preset.period, preset.now);
+    const report = buildAppealsReport(appealsOf(items), preset.period, preset.now);
     const reminders = buildReminders(report.rows.map((row) => row.appeal), preset.now);
     root.innerHTML = renderReportPage(report, preset.period, presetId, reminders) + renderLocalDataPanel(localMessage, savedAt);
   };
 
   const downloadCsv = (): void => {
+    if (items === null) return;
     const preset = presetOf();
-    const report = buildAppealsReport(toReportAppeals(), preset.period, preset.now);
+    const report = buildAppealsReport(appealsOf(items), preset.period, preset.now);
     const blob = new Blob([reportToCsv(report)], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -54,9 +60,9 @@ export const mountReport = (root: HTMLElement): void => {
       return;
     }
     void (async () => {
-      if (action === "save") {
+      if (action === "save" && items !== null) {
         savedAt = new Date().toISOString();
-        localMessage = await saveCurrentState(backend, savedAt);
+        localMessage = await saveCurrentState(backend, items, savedAt);
       } else if (action === "export") {
         localMessage = await exportState(backend);
       } else if (action === "reset") {
@@ -78,4 +84,9 @@ export const mountReport = (root: HTMLElement): void => {
   });
 
   paint();
+  void loadInboxAppeals().then((result) => {
+    if (result.ok) items = result.appeals;
+    else failure = result.reason;
+    paint();
+  });
 };

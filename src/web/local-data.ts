@@ -4,7 +4,7 @@
  */
 import { STATE_KEY, type StorageBackend } from "../core/storage-backend.ts";
 import { STORAGE_DB_NAME, STORAGE_STORE, createSnapshot, parseSnapshot, serializeSnapshot } from "../core/workspace-state.ts";
-import { toReportAppeals } from "../data/inbox-demo.ts";
+import { toReportAppeals, type InboxDataAppeal } from "../core/inbox-shape.ts";
 import { esc } from "./components.ts";
 
 /** IndexedDB: база deputat360, версия 1, хранилище workspace (R-S1). */
@@ -55,9 +55,13 @@ export const renderLocalDataPanel = (message: string, savedAt: string): string =
   '<p class="muted" data-local-status>' + esc(message) + (savedAt === "" ? "" : " Сохранено: " + esc(savedAt.slice(0, 16).replace("T", " ")) + ".") + "</p>" +
   "</section>";
 
-export const saveCurrentState = async (backend: StorageBackend, now: string): Promise<string> => {
+export const saveCurrentState = async (
+  backend: StorageBackend,
+  appeals: readonly InboxDataAppeal[],
+  now: string,
+): Promise<string> => {
   try {
-    await backend.write(serializeSnapshot(createSnapshot(toReportAppeals(), now)));
+    await backend.write(serializeSnapshot(createSnapshot(toReportAppeals(appeals), now)));
     return "Состояние сохранено в браузере.";
   } catch {
     return "Не удалось сохранить состояние.";

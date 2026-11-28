@@ -3,7 +3,7 @@ import { CHANNEL_TITLES, STATUS_TITLES, STATUS_TONES, type AppealStatus, type Ap
 import { OPERATORS, operatorById, type Operator } from "../core/access.ts";
 import { renderPrintHeader } from "./report-html.ts";
 import type { AuditEntry } from "../core/audit.ts";
-import { inboxCounts, type InboxAppeal, type InboxFilter } from "../data/inbox-demo.ts";
+import { inboxCounts, type InboxDataAppeal, type InboxDataFilter } from "../core/inbox-shape.ts";
 import { esc, renderBadge, renderEmptyState } from "./components.ts";
 
 /** Входящие: единый список обращений из всех каналов с текстовыми бейджами. */
@@ -19,7 +19,7 @@ const chip = (group: string, value: string, label: string, active: boolean): str
   '<button class="chip' + (active ? " on" : "") + '" data-inbox-filter="' + group + '" data-inbox-value="' + value +
   '" aria-pressed="' + String(active) + '">' + label + "</button>";
 
-export const renderInboxSummary = (items: readonly InboxAppeal[]): string => {
+export const renderInboxSummary = (items: readonly InboxDataAppeal[]): string => {
   const counts = inboxCounts(items);
   const channels = CHANNELS.filter((channel) => counts.byChannel[channel] > 0)
     .map((channel) => CHANNEL_TITLES[channel] + " — " + counts.byChannel[channel])
@@ -33,7 +33,7 @@ export const renderInboxSummary = (items: readonly InboxAppeal[]): string => {
   );
 };
 
-export const renderInboxFilters = (filter: InboxFilter): string => {
+export const renderInboxFilters = (filter: InboxDataFilter): string => {
   const row = (group: "channel" | "stream" | "status", allLabel: string, values: readonly { value: string; label: string }[]): string =>
     '<div class="inbox-filter-row" role="group" aria-label="' + allLabel + '">' +
     chip(group, "", allLabel, filter[group] === undefined) +
@@ -48,7 +48,7 @@ export const renderInboxFilters = (filter: InboxFilter): string => {
   );
 };
 
-export const renderInboxList = (items: readonly InboxAppeal[]): string => {
+export const renderInboxList = (items: readonly InboxDataAppeal[]): string => {
   if (items.length === 0) return renderEmptyState("Ничего не найдено по выбранным фильтрам", " data-inbox-list", "⌕");
   const rows = items
     .map((item) => {

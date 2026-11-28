@@ -1,27 +1,16 @@
 import type { ReportAppeal } from "../core/appeals-report.ts";
+import { filterInbox, toReportAppeals as toReport } from "../core/inbox-shape.ts";
+import type { InboxDataAppeal, InboxDataFilter } from "../core/inbox-shape.ts";
 import type { AppealStatus, AppealStream, ChannelId } from "../core/intake.ts";
 
 /**
  * Демонстрационный набор входящих: показывает, как выглядит единый inbox с канальными бейджами.
  * Записи вымышленные и служат только разметке; приём ведёт заглушка scripts/api-server.ts.
  */
-export interface InboxAppeal {
-  readonly publicNumber: string;
-  readonly channel: ChannelId;
-  readonly stream: AppealStream;
-  readonly status: AppealStatus;
-  readonly subject: string;
-  readonly citizen: string;
-  readonly receivedAt: string;
-  readonly dueAt: string;
-  readonly assignee: string;
-}
+/** Тип набора: та же форма, что уезжает в JSON. */
+export type InboxAppeal = InboxDataAppeal;
 
-export interface InboxFilter {
-  readonly channel?: ChannelId;
-  readonly stream?: AppealStream;
-  readonly status?: AppealStatus;
-}
+export type InboxFilter = InboxDataFilter;
 
 const days = (iso: string, count: number): string => new Date(Date.parse(iso) + count * 24 * 3_600_000).toISOString();
 
@@ -43,43 +32,11 @@ export const INBOX_APPEALS: readonly InboxAppeal[] = [
   { publicNumber: "ОБ-1014", channel: "telegram", stream: "operational", status: "waiting_citizen", subject: "Нужны документы по обращению о подтоплении", citizen: "Павел", receivedAt: "2025-12-25T08:20:00.000Z", dueAt: "", assignee: "assistant-2" },
 ];
 
-export const inboxFiltered = (filter: InboxFilter): readonly InboxAppeal[] =>
-  INBOX_APPEALS.filter(
-    (item) =>
-      (filter.channel === undefined || item.channel === filter.channel) &&
-      (filter.stream === undefined || item.stream === filter.stream) &&
-      (filter.status === undefined || item.status === filter.status),
-  );
+export const inboxFiltered = (filter: InboxFilter): readonly InboxAppeal[] => filterInbox(INBOX_APPEALS, filter);
 
-export interface InboxCounts {
-  readonly total: number;
-  readonly byChannel: Readonly<Record<ChannelId, number>>;
-  readonly byStream: Readonly<Record<AppealStream, number>>;
-  readonly byStatus: Readonly<Record<AppealStatus, number>>;
-}
+/** Счётчики живут в общем модуле: набор уезжает в JSON, а код остаётся. */
+export { inboxCounts } from "../core/inbox-shape.ts";
 
-export const inboxCounts = (items: readonly InboxAppeal[]): InboxCounts => {
-  const byChannel = { form: 0, vk: 0, ok: 0, max: 0, telegram: 0, whatsapp: 0 } as Record<ChannelId, number>;
-  const byStream = { official: 0, operational: 0 } as Record<AppealStream, number>;
-  const byStatus = { new: 0, in_progress: 0, waiting_citizen: 0, answered: 0, closed: 0, spam: 0 } as Record<AppealStatus, number>;
-  for (const item of items) {
-    byChannel[item.channel] += 1;
-    byStream[item.stream] += 1;
-    byStatus[item.status] += 1;
-  }
-  return { total: items.length, byChannel, byStream, byStatus };
-};
-
-/** Тот же демонстрационный набор в форме, нужной отчёту: без выдуманных полей. */
-export const toReportAppeals = (items: readonly InboxAppeal[] = INBOX_APPEALS): readonly ReportAppeal[] =>
-  items.map((item) => ({
-    publicNumber: item.publicNumber,
-    channel: item.channel,
-    stream: item.stream,
-    status: item.status,
-    createdAt: item.receivedAt,
-    dueAt: item.dueAt,
-    citizenName: item.citizen,
-    subject: item.subject,
-    assignee: item.assignee,
-  }));
+/** Форма отчёта: по умолчанию весь демонстрационный набор. */
+export const toReportAppeals = (items: readonly InboxAppeal[] = INBOX_APPEALS): readonly ReportAppeal[] => toReport(items);
+export type { InboxCounts } from "../core/inbox-shape.ts";

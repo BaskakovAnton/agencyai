@@ -1,4 +1,6 @@
 import { copyFile, mkdir, writeFile } from "node:fs/promises";
+import { INBOX_DATA_FILE, serializeInboxData } from "../src/core/inbox-shape.ts";
+import { INBOX_APPEALS } from "../src/data/inbox-demo.ts";
 import { join } from "node:path";
 
 export interface BuildOptions {
@@ -53,7 +55,11 @@ export const buildWeb = async (options: BuildOptions): Promise<readonly string[]
     ["src/web/appeal.css", "appeal.css"],
     ["src/web/print.css", "print.css"],
   ];
-  const copied = [bundlePath];
+  // Данные демонстрационного набора отдельным файлом: лежат рядом со страницей и грузятся по требованию.
+  const dataPath = join(outDir, INBOX_DATA_FILE);
+  await writeFile(dataPath, serializeInboxData(INBOX_APPEALS), "utf8");
+
+  const copied = [bundlePath, dataPath];
   for (const [from, to] of assets) {
     const target = join(outDir, to);
     await copyFile(from, target);
