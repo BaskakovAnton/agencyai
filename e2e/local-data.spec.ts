@@ -37,6 +37,8 @@ test.describe("Локальные данные (пилот A3)", () => {
 
   test("сохранённое состояние поднимается при следующем открытии", async ({ page }) => {
     await page.goto("/#report");
+    // Начинаем с чистого состояния: так тест не зависит от того, что осталось в профиле.
+    await page.locator('[data-local-action="reset"]').click();
     await expect(page.locator("[data-local-source]")).toContainText(/демонстрационный/i);
     await page.locator('[data-local-action="save"]').click();
     await expect(page.locator("[data-local-status]")).toContainText(/сохранено/i);

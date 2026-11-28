@@ -70,6 +70,7 @@ export const mountReport = (root: HTMLElement): void => {
         savedAt = "";
         localMessage = await resetState(backend);
         await load(false);
+        paint();
         return;
       }
       paint();
