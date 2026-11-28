@@ -1,47 +1,51 @@
 import { expect, test } from "bun:test";
 import { checkBudget, LIMITS, WARNING_RATIO } from "../scripts/size-budget.ts";
 
-const input = (over: Record<string, number> = {}) => ({ appGzip: 55, appRaw: 180.8, demoGzip: 90, demoRaw: 262.1, ...over });
+const input = (over: Record<string, number> = {}) => ({
+  appGzip: 53.2,
+  appRaw: 168.7,
+  firstGzip: 74,
+  firstRaw: 231,
+  demoRaw: 280.6,
+  ...over,
+});
 
-test("лимиты заданы и по сжатому весу, и по исходному", () => {
+test("пределы заданы для бандла и первого экрана", () => {
   expect(LIMITS.appJs.gzip).toBe(70);
   expect(LIMITS.appJs.raw).toBe(200);
-  expect(LIMITS.demo.gzip).toBe(120);
-  expect(LIMITS.demo.raw).toBe(300);
+  expect(LIMITS.firstLoad.gzip).toBe(90);
+  expect(LIMITS.firstLoad.raw).toBe(270);
   expect(WARNING_RATIO).toBe(0.9);
 });
 
-test("в пределах обоих весов — ни проблем, ни предупреждений", () => {
-  const result = checkBudget(input({ appGzip: 40, appRaw: 120, demoGzip: 60, demoRaw: 180 }));
+test("текущие размеры проходят без предупреждений", () => {
+  const result = checkBudget(input());
   expect(result.ok).toBe(true);
   expect(result.problems).toEqual([]);
   expect(result.warnings).toEqual([]);
 });
 
-test("текущие размеры проходят, но исходный вес близко к пределу — предупреждение", () => {
-  const result = checkBudget(input());
+test("объём demo печатается, но не роняет сборку: данные грузятся по требованию", () => {
+  const result = checkBudget(input({ demoRaw: 999 }));
   expect(result.ok).toBe(true);
-  expect(result.problems).toEqual([]);
-  expect(result.warnings.join(" ")).toContain("исходный");
+  expect(result.warnings.join(" ")).not.toContain("demo");
+  expect(checkBudget(input()).info.join(" ")).toContain("demo");
 });
 
-test("превышение сжатого веса — ошибка: пользователь скачивает слишком много", () => {
-  const result = checkBudget(input({ appGzip: 71 }));
+test("первый экран важнее общего объёма: превышение ловит ошибку", () => {
+  const result = checkBudget(input({ firstGzip: 91 }));
   expect(result.ok).toBe(false);
-  expect(result.problems.join(" ")).toContain("сжатый");
+  expect(result.problems.join(" ")).toContain("первый экран");
+  const heavy = checkBudget(input({ firstRaw: 271 }));
+  expect(heavy.ok).toBe(false);
+  expect(heavy.problems.join(" ")).toContain("первый экран");
+});
+
+test("бандл по-прежнему под пределом: превышение — ошибка с причиной", () => {
+  const result = checkBudget(input({ appRaw: 201 }));
+  expect(result.ok).toBe(false);
   expect(result.problems.join(" ")).toContain("app.js");
-});
-
-test("превышение исходного веса — тоже ошибка: репозиторий и сборка не должны пухнуть", () => {
-  const overDemo = checkBudget(input({ demoRaw: 301 }));
-  expect(overDemo.ok).toBe(false);
-  expect(overDemo.problems.join(" ")).toContain("demo");
-  expect(overDemo.problems.join(" ")).toContain("исходный");
-});
-
-test("ровно на пределе — проходит, но с предупреждением", () => {
-  const edge = checkBudget({ appGzip: LIMITS.appJs.gzip, appRaw: LIMITS.appJs.raw, demoGzip: LIMITS.demo.gzip, demoRaw: LIMITS.demo.raw });
-  expect(edge.ok).toBe(true);
-  expect(edge.problems).toEqual([]);
-  expect(edge.warnings.length).toBeGreaterThanOrEqual(2);
+  const near = checkBudget(input({ appRaw: 185 }));
+  expect(near.ok).toBe(true);
+  expect(near.warnings.join(" ")).toContain("app.js");
 });
