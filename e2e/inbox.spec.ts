@@ -15,6 +15,7 @@ test.describe("Входящие: единый список каналов", () =
 
   test("фильтр по каналу сужает список и отмечает выбор", async ({ page }) => {
     await page.goto("/#inbox");
+    await expect(page.locator("[data-inbox-list]")).toBeVisible();
     const before = await page.locator("[data-inbox-row]").count();
     const vk = page.locator('[data-inbox-filter="channel"][data-inbox-value="vk"]');
     await vk.click();
@@ -27,6 +28,7 @@ test.describe("Входящие: единый список каналов", () =
 
   test("комбинация фильтров может дать пустую выборку с объяснением", async ({ page }) => {
     await page.goto("/#inbox");
+    await expect(page.locator("[data-inbox-list]")).toBeVisible();
     await page.locator('[data-inbox-filter="stream"][data-inbox-value="official"]').click();
     expect(await page.locator("[data-inbox-row]").count()).toBeGreaterThan(0);
     await page.locator('[data-inbox-filter="channel"][data-inbox-value="whatsapp"]').click();
@@ -44,6 +46,7 @@ test.describe("Входящие: единый список каналов", () =
 test.describe("Входящие: доступ по ролям", () => {
   test("помощник видит только свои обращения, руководитель — все", async ({ page }) => {
     await page.goto("/#inbox");
+    await expect(page.locator("[data-inbox-list]")).toBeVisible();
     const all = await page.locator("[data-inbox-row]").count();
     expect(all).toBeGreaterThan(10);
     await page.locator('[data-inbox-operator="assistant-1"]').click();
@@ -56,6 +59,7 @@ test.describe("Входящие: доступ по ролям", () => {
 
   test("журнал доступа виден только руководителю и наполняется при переключении", async ({ page }) => {
     await page.goto("/#inbox");
+    await expect(page.locator("[data-inbox-list]")).toBeVisible();
     await page.locator('[data-inbox-operator="assistant-1"]').click();
     await expect(page.locator("[data-inbox-audit]")).toHaveCount(0);
     await page.locator('[data-inbox-operator="supervisor"]').click();
@@ -67,6 +71,7 @@ test.describe("Входящие: доступ по ролям", () => {
 
   test("фильтры работают и для помощника", async ({ page }) => {
     await page.goto("/#inbox");
+    await expect(page.locator("[data-inbox-list]")).toBeVisible();
     await page.locator('[data-inbox-operator="assistant-1"]').click();
     const before = await page.locator("[data-inbox-row]").count();
     await page.locator('[data-inbox-filter="status"][data-inbox-value="answered"]').click();
