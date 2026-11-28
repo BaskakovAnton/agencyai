@@ -38,34 +38,34 @@
 ```
 AGENTS.md      # память проекта (этот файл)
 README.md      # продукт, модель, деплой, дорожная карта
-index.html     # из deput — копия байт-в-байт (перенесена 16.11.2026)
-process.html   # из deput — копия байт-в-байт
-player.html    # из deput — копия байт-в-байт
-matrix.html    # из deput — копия байт-в-байт
-src/           # терминальная модель: core (чистые функции), cli, io, data, web
-  core/        # граф, генератор, навигация, отчёт, права, ссылки, SLA,
-               # timeline.ts — даты и срез по дню, story.ts — демо-история,
-               # gantt.ts — модель диаграммы Ганта, events.ts — события дня (Git-граф удалён 28.11.2026), conversation.ts — переписка, text.ts,
-               # sla-at.ts — фазы SLA на дату (ok/paused/overdue/none)
-  data/        # 30 узлов (6 групп), роли, категории, edges.ts — развилки, sla.ts — нормативы,
-               # situations/*.ts — 37 ситуаций, situation-nodes.ts, messages.ts — тексты реплик,
-               # hero.ts — заявка-герой З-015 (маршрут U1→U6→U7→U19 и даты из ТЗ)
-  web/         # демо: timeline-view + timeline-html (хронология, шкала, легенды), git-svg + gantt-grid (визуал),
-               # node-card.ts — карточка узла по клику, chat-view + chat-html (мобильный чат),
-               # theme.ts, router.ts (хэш с параметрами), session/card/view + model-view, main.ts
-e2e/           # Playwright: model, timeline, chat, dashboard, incidents, incident, shell, stage4 (46 сценариев)
-scripts/       # build-web.ts, serve-demo.ts (статика :4321), screenshots.ts, verify-live.ts, import-situations.ts,
-               # audit-ui.ts — UX/a11y-аудит (axe-core + замеры DOM → docs/screenshots/audit/)
-playwright.config.ts · bunfig.toml (bun test только по tests/)
-.github/       # workflows/e2e.yml — CI: bun install → bun test → сборка → playwright chromium → e2e
-docs/screenshots/  # timeline-git.png, timeline-gantt.png, chat-2-january.png, chat-5-january.png, model.png
-demo/          # прод-сборка для Pages: app.js + index.html + tokens/shell/screens/style.css (коммитится)
-tests/         # bun test (194): граф, генератор, навигация, роли, SLA, ситуации, даты и срезы,
-               # история, Git-граф, Гант, SVG и сетка, переписка, веб-сессия, запись отчётов, CLI, сборка
-package.json   # скрипты bun (start, demo, test, e2e, serve:demo)
-tsconfig.json  # strict TypeScript
-assets/        # общие ресурсы (CSS/JS), когда понадобятся
-docs/          # ТЗ, регламент, принятые решения
+index.html     # из deput — лендинг прототипа; остаётся референсом, ссылается на start.html и demo/
+process.html · player.html · matrix.html   # редиректы на актуальные страницы
+start.html     # брендированный лендинг «ДЕПУТАТ 360°»
+src/           # модель и интерфейс: core (чистые функции), cli, data, web
+  core/        # граф, генератор, навигация, роли, SLA (sla-at.ts), timeline, story, gantt, events,
+               # conversation, text, situation-lookup (поиск по регламенту),
+               # приём: intake, appeal (два потока), access (роли и видимость), audit (append-only),
+               # guard (лимиты, капча, вложения), reminders, reminder-delivery,
+               # outbox (очередь исходящих), appeals-report (сводка и сроки),
+               # workspace-state, storage-backend, channels/ (telegram, vk, whatsapp),
+               # analytics/, org/
+  data/        # 30 узлов, роли, категории, edges, sla, situations/* (37 ситуаций — источник сборки),
+               # situation-nodes, situation-registry (реестр времени выполнения),
+               # messages, hero, inbox-demo (источник inbox.json)
+  web/         # экраны: dashboard, incidents, incident, timeline (Гант), chat, model, appeal,
+               # inbox (доступ и журнал), report (сроки, напоминания, локальные данные),
+               # remote-data и inbox-source (загрузка данных), local-data (IndexedDB),
+               # radial-ring, theme, router, nav, main.ts (асинхронный старт)
+e2e/           # Playwright: model, timeline, chat, dashboard, incidents, incident, appeal, inbox,
+               # report, print, local-data, shell, a11y, visual; smoke — в firefox и webkit
+scripts/       # build-web (сборка и данные JSON), serve-demo, screenshots, verify-live,
+               # verify-demo-sync, size-budget (app.js и первый экран), audit-ui, coverage-gate,
+               # import-situations, заглушка приёма: api-server, api-handlers, api-access,
+               # api-reminders, api-attachments
+tests/         # bun test (542 проверки): домен, SLA, ситуации и реестр, приём и каналы, доступ и журнал,
+               # отчёт и сроки, защита формы, хранение, сборка и паритет бандла
+docs/          # ТЗ, спецификации (appeals-api.openapi.json, пилот A3), дизайн, отчёты, журнал
+demo/          # прод-сборка для Pages: app.js + CSS + index.html + inbox.json + situations.json
 ```
 
 **Решение:** страницы перенесены как есть — без выноса данных в `data/*.json` и без общего `app.js`.
@@ -145,13 +145,11 @@ SHA256 перенесённых файлов (сверены с источник
 
 **Ещё открыто:**
 
-1. **Расхождения данных в четырёх страницах-копиях** (§3): решение OD-7=B — сводим к одной странице-источнику, остальные получают редирект (пакет C8 плана `docs/specifications/project-closeout-plan.md`).
-2. Продуктовый слой (реальные обращения, хранение, авторизация) — не проектировался.
-3. Репозиторий публичный: `README.md` и `AGENTS.md` видны всем — осознанное решение пользователя от 16.11.2026.
-4. **Закрытие остатков и визуал (28.11.2026).** Пакеты C1–C10 закрыты (CI-гейт синхронности demo, покрытие домена, чистка CSS, axe-состояния, чек-лист приёмки, discovery продукта, сведение страниц deput). Визуальные пакеты V1–V9 закрыты (иконка и манифест, скелет загрузки, состояния и фокус, плотность карточек, липкая шапка и зебра, SVG-иллюстрации пустых состояний, лендинг start.html, печать, микроанимации). Инфраструктура: кросс-браузерные прогоны firefox/webkit, живая проверка в CI, бюджет размера. Документы: docs/specifications/next-steps-plan.md, docs/design/release-checklist.md, docs/specifications/product-layer-pilot-specification.md (пилот данных ждёт решения владельца).
-5. **Редизайн (17.11.2026).** Решения владельца: исполнитель — агент DSH; рабочая ветка **`redesign/deepseek-harness`**; режим сессии «как есть» (danger-full-access, без разрушительных команд); **коммиты не делать** без отдельного разрешения; **тёмная тема — основная** (решение владельца 28.11.2026); комплект редизайна скопирован в `docs/`. Гайд: `docs/deepseek-harness-guide.md`; этапы 0–5 с приёмкой после каждого. **Этапы 0–5 приняты и опубликованы.** Коммиты: `665028e`, `2f5260c`, `6969fae`, `b9d4d1c`, `ac1833e`, `4679559`; ветка `redesign/deepseek-harness` (`9d3a958`) влита в `main` merge-коммитом **`1ea5c68`** (17.11.2026) и запушена. CI на `main` — success (`44146901765`: typecheck → 194 теста → сборка → 46 e2e), Pages пересобран (`44146899357`), `verify-live` на **https://baskakovanton.github.io/agencyai/demo/** — **LIVE OK**. Итог — `docs/redesign-final-report.md`; приёмка макетов — `docs/visual-acceptance.md`.
-5. **Визуальная приёмка** редизайна: модель без image input, поэтому пиксельную сверку с эталонами делает владелец по скриншотам; агент даёт замеры DOM и снимки.
-
+1. **C8: судьба корневого `index.html`.** `matrix.html`, `player.html`, `process.html` уже редиректы; `index.html` остался лендингом deput (55 КБ) со ссылками на `start.html` и `demo/`. Нужно решение владельца: сделать редирект на `start.html` или оставить как референс.
+2. **Продуктовый слой.** Пилот локального хранения (A3) реализован частично: хранение, обезличивание, выгрузка и загрузка JSON, подъём сохранённого состояния при старте (R-S1/S2/S4/S5/S6, R-U3/U4, R-S3). Остаются R-U1 (выбор роли из семи в шапке), R-U2 (действия M1–M3 в карточке обращения), R-U5 (в историческом срезе действий нет).
+3. **Внешние условия.** Живые вебхуки каналов (нужны публичный адрес и токены ботов), официальный поток с ЕСИА (решение юриста), хостинг в РФ и 152-ФЗ.
+4. **Мелкие долги.** Статус доставки напоминаний виден только в API, не на экране; журнал доступа на «Входящих» живёт в памяти страницы и теряется при перезагрузке; стили всех экранов грузятся сразу (~80 КБ исходных) — можно разделить.
+5. **Организационное.** `goshva` просил доступ коллаборатором (§1) — действие владельца, если актуально.
 ## 6. Журнал
 
 **Журнал вынесен из памяти:** 24.11.2026 файл `AGENTS.md` превысил лимит инструкций (64 КБ) и обрезался харнессом,
