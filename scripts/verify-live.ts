@@ -77,6 +77,13 @@ if (ready) {
   await page.waitForSelector("[data-appeal-form]");
   if ((await page.locator('[name="identified"]').count()) !== 1) problems.push("в официальном потоке нет подтверждения идентификации");
 
+  await page.goto(base + "?v=" + Date.now() + "#report");
+  await page.waitForSelector("[data-report]");
+  const reportText = await page.locator("[data-report]").innerText();
+  if (!reportText.includes("Просрочено") || !reportText.includes("Контроль сроков")) problems.push("в отчёте нет контроля сроков");
+  const reportCards = await page.locator(".report-card").count();
+  if (reportCards < 6) problems.push("в отчёте мало показателей: " + reportCards);
+
   await page.goto(base + "?v=" + Date.now() + "#inbox");
   await page.waitForSelector("[data-inbox-list]");
   const inboxRows = await page.locator("[data-inbox-row]").count();

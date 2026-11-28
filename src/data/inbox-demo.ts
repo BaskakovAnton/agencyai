@@ -1,3 +1,4 @@
+import type { ReportAppeal } from "../core/appeals-report.ts";
 import type { AppealStatus, AppealStream, ChannelId } from "../core/intake.ts";
 
 /**
@@ -67,3 +68,17 @@ export const inboxCounts = (items: readonly InboxAppeal[]): InboxCounts => {
   }
   return { total: items.length, byChannel, byStream, byStatus };
 };
+
+/** Тот же демонстрационный набор в форме, нужной отчёту: без выдуманных полей. */
+export const toReportAppeals = (items: readonly InboxAppeal[] = INBOX_APPEALS): readonly ReportAppeal[] =>
+  items.map((item) => ({
+    publicNumber: item.publicNumber,
+    channel: item.channel,
+    stream: item.stream,
+    status: item.status,
+    createdAt: item.receivedAt,
+    dueAt: item.dueAt,
+    citizenName: item.citizen,
+    subject: item.subject,
+    assignee: item.assignee,
+  }));

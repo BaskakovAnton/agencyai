@@ -3,7 +3,7 @@
   "info": {
     "title": "Приём обращений к депутату (прототип контрактов)",
     "version": "0.1.0",
-    "description": "Контракты из docs/specifications/omnichannel-appeals-legal-technical.md. Реализация-заглушка: scripts/api-server.ts, хранилище в памяти. Потоки: official (59-ФЗ, идентификация, срок 30 дней) и operational (без юридического статуса обращения). Ответы уходят через очередь: POST /api/appeals/{number}/reply ставит элемент в outbox, вне 24-часового окна WhatsApp свободный текст запрещён — уходит шаблон. Защита формы: лимит частоты по адресу клиента (429 с retryAfterMs), капча после 3 отправок, вложения — до 3 файлов до 10 МБ (PDF, JPEG, PNG) и выдача сотруднику только после чистого вердикта проверки."
+    "description": "Контракты из docs/specifications/omnichannel-appeals-legal-technical.md. Реализация-заглушка: scripts/api-server.ts, хранилище в памяти. Потоки: official (59-ФЗ, идентификация, срок 30 дней) и operational (без юридического статуса обращения). Ответы уходят через очередь: POST /api/appeals/{number}/reply ставит элемент в outbox, вне 24-часового окна WhatsApp свободный текст запрещён — уходит шаблон. Защита формы: лимит частоты по адресу клиента (429 с retryAfterMs), капча после 3 отправок, вложения — до 3 файлов до 10 МБ (PDF, JPEG, PNG) и выдача сотруднику только после чистого вердикта проверки. Отчётность: GET /api/reports/appeals отдаёт сводку по каналам, потокам, статусам и контроль 30-дневного срока официальных обращений, а с format=csv — выгрузку (BOM и точка с запятой для Excel). Видимость та же, что у списка: помощник видит только свои обращения."
   },
   "servers": [
     {
@@ -439,6 +439,65 @@
           }
         }
       }
+    },
+    "/api/reports/appeals": {
+      "get": {
+        "summary": "Отчёт по обращениям: сводка и контроль сроков",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Начало периода, ГГГГ-ММ-ДД; по умолчанию 30 дней до to"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Конец периода, ГГГГ-ММ-ДД; по умолчанию сегодня"
+          },
+          {
+            "name": "now",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Момент расчёта сроков; в прототипе — для воспроизводимых проверок"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Отчёт или CSV",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealsReport"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -796,6 +855,72 @@
               "infected",
               "failed"
             ]
+          }
+        }
+      },
+      "AppealsReport": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "receivedInPeriod": {
+            "type": "integer"
+          },
+          "byChannel": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "byStream": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "byStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "deadlines": {
+            "type": "object",
+            "properties": {
+              "overdue": {
+                "type": "integer"
+              },
+              "due_soon": {
+                "type": "integer"
+              },
+              "on_track": {
+                "type": "integer"
+              },
+              "closed": {
+                "type": "integer"
+              },
+              "no_deadline": {
+                "type": "integer"
+              }
+            }
+          },
+          "overdueList": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       }

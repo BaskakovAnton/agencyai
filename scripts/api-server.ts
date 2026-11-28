@@ -8,7 +8,8 @@ import { createAuditLog, type AuditLog } from "../src/core/audit.ts";
 import { CHANNEL_TITLES, createIntakeStore, type AppealStatus, type AppealStream, type ChannelId, type IntakeStore } from "../src/core/intake.ts";
 import { createRateLimiter, RATE_LIMITS, type RateLimiter } from "../src/core/guard.ts";
 import { createOutbox, dueItems, markSent, outboxStats, type Outbox } from "../src/core/outbox.ts";
-import { auditResponse, changeStatus, downloadAttachment, getAppeal, listVisible, operatorOf, scanAttachment, sendReply, uploadAttachment } from "./api-access.ts";
+import { auditResponse, changeStatus, getAppeal, listVisible, operatorOf, reportResponse, sendReply } from "./api-access.ts";
+import { downloadAttachment, scanAttachment, uploadAttachment } from "./api-attachments.ts";
 import { formAppeal, ingest, json } from "./api-handlers.ts";
 
 export { CHANNEL_SECRETS } from "./api-handlers.ts";
@@ -46,6 +47,7 @@ export const handleRequest = async (
   if (request.method === "POST" && path.endsWith("/status")) {
     return changeStatus(request, store, decodeURIComponent(path.slice("/api/appeals/".length, -"/status".length)), operator, audit);
   }
+  if (request.method === "GET" && path === "/api/reports/appeals") return reportResponse(store, operator, url, audit);
   if (request.method === "GET" && path === "/api/audit") return auditResponse(request, audit);
   if (request.method === "GET" && path === "/api/outbox") return json({ ...outboxStats(outbox), items: outbox.items });
   if (request.method === "POST" && path === "/api/outbox/process") {

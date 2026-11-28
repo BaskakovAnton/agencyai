@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createIntakeStore, receiveMessage } from "../src/core/intake.ts";
+import { createIntakeStore, receiveMessage, setStatus } from "../src/core/intake.ts";
 import { createOutbox } from "../src/core/outbox.ts";
 import { createAuditLog } from "../src/core/audit.ts";
 import { CAPTCHA_AFTER, createRateLimiter, RATE_LIMITS } from "../src/core/guard.ts";
@@ -394,4 +394,67 @@ test("вложения: правила проверяются, файл не в�
   const blocked = await handleRequest(new Request("http://local/api/attachments/" + infected.id), store, outbox, audit);
   expect(blocked.status).toBe(409);
   expect(((await blocked.json()) as { error: string }).error).toContain("зараж");
+});
+
+test("отчёт: сводка с просрочкой, CSV с BOM и видимость по ролям", async () => {
+  const store = createIntakeStore();
+  const outbox = createOutbox();
+  const audit = createAuditLog();
+  // старое официальное обращение: 01.11.2025 + 30 дней = просрочено на 10.01.2026
+  receiveMessage(store, {
+    channel: "form",
+    externalMessageId: "form-old",
+    authorExternalId: "old@example.ru",
+    text: "Прошу разъяснить порядок ремонта дороги на улице Садовой.",
+    receivedAt: "2025-11-01T10:00:00.000Z",
+    stream: "official",
+    citizenName: "Мария Иванова",
+    contact: "old@example.ru",
+    identifiedBy: "ЕСИА:1",
+  });
+  setStatus(store, store.appeals[0]?.publicNumber ?? "", "in_progress", "assistant-1");
+  await handleRequest(json(operational), store, outbox, audit);
+
+  const now = "2026-01-10T12:00:00.000Z";
+  const jsonResponse = await handleRequest(
+    new Request("http://local/api/reports/appeals?from=2025-11-01&to=2026-01-31&now=" + now),
+    store,
+    outbox,
+    audit,
+  );
+  expect(jsonResponse.status).toBe(200);
+  const report = (await jsonResponse.json()) as {
+    total: number;
+    byChannel: Record<string, number>;
+    deadlines: Record<string, number>;
+    overdueList: { appeal: { publicNumber: string } }[];
+  };
+  expect(report.total).toBe(2);
+  expect(report.byChannel.form).toBe(2);
+  expect(report.deadlines.overdue).toBe(1);
+  expect(report.overdueList[0]?.appeal.publicNumber).toBe("ОБ-1001");
+
+  const csvResponse = await handleRequest(
+    new Request("http://local/api/reports/appeals?from=2025-11-01&to=2026-01-31&now=" + now + "&format=csv"),
+    store,
+    outbox,
+    audit,
+  );
+  expect(csvResponse.status).toBe(200);
+  expect(csvResponse.headers.get("content-type") ?? "").toContain("text/csv");
+  const csv = await csvResponse.text();
+  expect(csv.startsWith("\uFEFF")).toBe(true);
+  expect(csv).toContain("Номер;Канал");
+  expect(csv).toContain("просрочено");
+  expect(audit.entries.some((entry) => entry.action === "export")).toBe(true);
+
+  const asAssistant = await handleRequest(
+    new Request("http://local/api/reports/appeals?from=2025-11-01&to=2026-01-31&now=" + now, {
+      headers: { "x-operator": "assistant-1" },
+    }),
+    store,
+    outbox,
+    audit,
+  );
+  expect(((await asAssistant.json()) as { total: number }).total).toBe(1);
 });

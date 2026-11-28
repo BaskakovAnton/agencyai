@@ -22,8 +22,8 @@ test("оболочка: сайдбар, топбар, контент и пере
   expect((html.match(/data-nav=/g) ?? []).length).toBe(NAV_ITEMS.length);
 });
 
-test("навигация: семь разделов и активный пункт", () => {
-  expect(NAV_ITEMS.length).toBe(7);
+test("навигация: восемь разделов и активный пункт", () => {
+  expect(NAV_ITEMS.length).toBe(8);
   const html = renderNav(timeline);
   expect(html).toContain('href="#dashboard"');
   expect(html).toContain('href="#incidents"');
