@@ -52,3 +52,20 @@ test("очередь: статистика по каналам и пустая �
   expect(stats.byChannel.vk).toBe(1);
   expect(createOutbox().items.length).toBe(0);
 });
+
+test("очередь различает ответы гражданину и служебные уведомления", () => {
+  const outbox = createOutbox();
+  const reply = enqueue(outbox, "ОБ-1001", "telegram", { method: "sendMessage", body: "{}" }, now);
+  expect(reply.kind).toBe("reply");
+  expect(reply.recipientId).toBe("");
+  const escalation = enqueue(outbox, "ОБ-1001", "form", { method: "notify", body: "{}" }, now, {
+    kind: "escalation",
+    recipientId: "supervisor",
+  });
+  expect(escalation.kind).toBe("escalation");
+  expect(escalation.recipientId).toBe("supervisor");
+  const stats = outboxStats(outbox);
+  expect(stats.byKind.reply).toBe(1);
+  expect(stats.byKind.escalation).toBe(1);
+  expect(stats.byKind.reminder).toBe(0);
+});

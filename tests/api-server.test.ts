@@ -502,6 +502,19 @@ test("напоминания: список, рассылка, повтор и ж
   expect(again.sent).toBe(0);
   const afterDispatch = (await (
     await handleRequest(new Request("http://local/api/reminders?now=" + now), store, outbox, audit)
-  ).json()) as { total: number };
-  expect(afterDispatch.total).toBe(0);
+  ).json()) as { total: number; pending: number; items: { dispatched: boolean; delivery: string; attempts: number }[] };
+  expect(afterDispatch.total).toBe(1);
+  expect(afterDispatch.pending).toBe(0);
+  expect(afterDispatch.items[0]?.dispatched).toBe(true);
+  expect(afterDispatch.items[0]?.delivery).toBe("pending");
+  // элемент действительно лёг в очередь, а не только в журнал
+  expect(outbox.items.some((item) => item.kind === "escalation" && item.recipientId === "supervisor")).toBe(true);
+
+  const worked = (await (await handleRequest(new Request("http://local/api/outbox/process", { method: "POST" }), store, outbox, audit)).json()) as { sent: number };
+  expect(worked.sent).toBe(1);
+  const delivered = (await (
+    await handleRequest(new Request("http://local/api/reminders?now=" + now), store, outbox, audit)
+  ).json()) as { items: { delivery: string; attempts: number }[] };
+  expect(delivered.items[0]?.delivery).toBe("sent");
+  expect(delivered.items[0]?.attempts).toBe(1);
 });

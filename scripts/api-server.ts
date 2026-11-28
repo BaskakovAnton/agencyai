@@ -8,7 +8,8 @@ import { createAuditLog, type AuditLog } from "../src/core/audit.ts";
 import { CHANNEL_TITLES, createIntakeStore, type AppealStatus, type AppealStream, type ChannelId, type IntakeStore } from "../src/core/intake.ts";
 import { createRateLimiter, RATE_LIMITS, type RateLimiter } from "../src/core/guard.ts";
 import { createOutbox, dueItems, markSent, outboxStats, type Outbox } from "../src/core/outbox.ts";
-import { auditResponse, changeStatus, dispatchReminders, getAppeal, listVisible, operatorOf, remindersResponse, reportResponse, sendReply } from "./api-access.ts";
+import { auditResponse, changeStatus, getAppeal, listVisible, operatorOf, reportResponse, sendReply } from "./api-access.ts";
+import { dispatchReminders, remindersResponse } from "./api-reminders.ts";
 import { downloadAttachment, scanAttachment, uploadAttachment } from "./api-attachments.ts";
 import { formAppeal, ingest, json } from "./api-handlers.ts";
 
@@ -48,8 +49,8 @@ export const handleRequest = async (
     return changeStatus(request, store, decodeURIComponent(path.slice("/api/appeals/".length, -"/status".length)), operator, audit);
   }
   if (request.method === "GET" && path === "/api/reports/appeals") return reportResponse(store, operator, url, audit);
-  if (request.method === "GET" && path === "/api/reminders") return remindersResponse(store, operator, url, audit);
-  if (request.method === "POST" && path === "/api/reminders/dispatch") return dispatchReminders(store, operator, url, audit);
+  if (request.method === "GET" && path === "/api/reminders") return remindersResponse(store, operator, url, audit, outbox);
+  if (request.method === "POST" && path === "/api/reminders/dispatch") return dispatchReminders(store, operator, url, audit, outbox);
   if (request.method === "GET" && path === "/api/audit") return auditResponse(request, audit);
   if (request.method === "GET" && path === "/api/outbox") return json({ ...outboxStats(outbox), items: outbox.items });
   if (request.method === "POST" && path === "/api/outbox/process") {

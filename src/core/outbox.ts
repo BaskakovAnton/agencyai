@@ -7,6 +7,9 @@ import type { ChannelId } from "./intake.ts";
 /** Задержки перед повтором в минутах: после последней элемент считается неудачным. */
 export const BACKOFF_MINUTES: readonly number[] = [1, 5, 15, 60];
 
+/** Что несёт элемент очереди: ответ гражданину или служебное уведомление сотруднику. */
+export type OutboxKind = "reply" | "reminder" | "escalation";
+
 export interface OutboxPayload {
   readonly method: string;
   readonly body: string;
@@ -16,6 +19,8 @@ export interface OutboxItem {
   readonly id: string;
   readonly appealNumber: string;
   readonly channel: ChannelId;
+  readonly kind: OutboxKind;
+  readonly recipientId: string;
   readonly payload: OutboxPayload;
   status: "pending" | "sent" | "failed";
   attempts: number;
@@ -33,18 +38,26 @@ export const createOutbox = (): Outbox => ({ items: [], counter: 0 });
 const addMinutes = (iso: string, minutes: number): string =>
   new Date(Date.parse(iso) + minutes * 60_000).toISOString();
 
+export interface OutboxOptions {
+  readonly kind: OutboxKind;
+  readonly recipientId: string;
+}
+
 export const enqueue = (
   outbox: Outbox,
   appealNumber: string,
   channel: ChannelId,
   payload: OutboxPayload,
   now: string,
+  options?: OutboxOptions,
 ): OutboxItem => {
   outbox.counter += 1;
   const item: OutboxItem = {
     id: "out-" + outbox.counter,
     appealNumber,
     channel,
+    kind: options?.kind ?? "reply",
+    recipientId: options?.recipientId ?? "",
     payload,
     status: "pending",
     attempts: 0,
@@ -87,18 +100,21 @@ export interface OutboxStats {
   readonly sent: number;
   readonly failed: number;
   readonly byChannel: Readonly<Record<ChannelId, number>>;
+  readonly byKind: Readonly<Record<OutboxKind, number>>;
 }
 
 export const outboxStats = (outbox: Outbox): OutboxStats => {
   const byChannel = { form: 0, vk: 0, ok: 0, max: 0, telegram: 0, whatsapp: 0 } as Record<ChannelId, number>;
+  const byKind = { reply: 0, reminder: 0, escalation: 0 } as Record<OutboxKind, number>;
   let pending = 0;
   let sent = 0;
   let failed = 0;
   for (const item of outbox.items) {
     byChannel[item.channel] += 1;
+    byKind[item.kind] += 1;
     if (item.status === "pending") pending += 1;
     else if (item.status === "sent") sent += 1;
     else failed += 1;
   }
-  return { total: outbox.items.length, pending, sent, failed, byChannel };
+  return { total: outbox.items.length, pending, sent, failed, byChannel, byKind };
 };
