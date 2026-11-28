@@ -40,6 +40,8 @@ const PAIRS: readonly (readonly [string, string, string])[] = [
   ["приглушённый на поверхности", "--color-text-muted", "--color-surface"],
   ["мелкий на поверхности", "--color-subtle", "--color-surface"],
   ["ссылка на поверхности", "--color-primary-strong", "--color-surface"],
+  ["активный чип: текст на фоне предупреждения", "--color-warning-text", "--color-warning-bg"],
+  ["текст кнопки на мягком фоне", "--color-primary-strong", "--color-primary-soft"],
 ];
 
 const check = (theme: Record<string, string>, name: string): void => {
