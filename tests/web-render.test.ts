@@ -2,6 +2,7 @@ import { expect, test, beforeAll } from "bun:test";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { SITUATION_DATA } from "../src/data/situations.ts";
 import { pathToFileURL } from "node:url";
 import { buildWeb } from "../scripts/build-web.ts";
 
@@ -16,6 +17,8 @@ beforeAll(async () => {
 
 test("страница рендерит 30 заявок с кнопками переходов", async () => {
   const mod = (await import(pathToFileURL(join(outDir, "app.js")).href)) as Record<string, any>;
+  // Реестр ситуаций наполняется так же, как это делает загрузчик в браузере.
+  (mod as unknown as { setSituationData: (data: unknown) => void }).setSituationData(SITUATION_DATA);
   const state = mod.createState(mod.buildGraph(mod.NODES), 7);
   const html = mod.renderPage(state, "");
   expect(html).toContain("Заявки");
@@ -32,6 +35,8 @@ test("страница рендерит 30 заявок с кнопками пе
 
 test("экран модели: матрица прав из 7 ролей и легенда групп узлов", async () => {
   const mod = (await import(pathToFileURL(join(outDir, "app.js")).href)) as Record<string, any>;
+  // Реестр ситуаций наполняется так же, как это делает загрузчик в браузере.
+  (mod as unknown as { setSituationData: (data: unknown) => void }).setSituationData(SITUATION_DATA);
   const graph = mod.buildProcessGraph(mod.NODES);
   const state = mod.createState(graph, 7);
   const selected = { ...state, selected: state.session.incidents[0].id };
@@ -44,6 +49,8 @@ test("экран модели: матрица прав из 7 ролей и ле
 
 test("карточка на узле с развилкой показывает варианты с процентами", async () => {
   const mod = (await import(pathToFileURL(join(outDir, "app.js")).href)) as Record<string, any>;
+  // Реестр ситуаций наполняется так же, как это делает загрузчик в браузере.
+  (mod as unknown as { setSituationData: (data: unknown) => void }).setSituationData(SITUATION_DATA);
   const graph = mod.buildProcessGraph(mod.NODES);
   const state = mod.createState(graph, 7);
   const atU12 = { ...state, selected: state.session.incidents.find((i: any) => i.nodeId === "U12").id };
@@ -55,6 +62,8 @@ test("карточка на узле с развилкой показывает 
 
 test("страница показывает роль оператора и блокирует недоступный переход", async () => {
   const mod = (await import(pathToFileURL(join(outDir, "app.js")).href)) as Record<string, any>;
+  // Реестр ситуаций наполняется так же, как это делает загрузчик в браузере.
+  (mod as unknown as { setSituationData: (data: unknown) => void }).setSituationData(SITUATION_DATA);
   const graph = mod.buildProcessGraph(mod.NODES);
   const base = mod.createState(graph, 7);
   const asContractor = mod.applyAction(base, { kind: "role", role: "contractor" });
@@ -72,6 +81,8 @@ test("страница показывает роль оператора и бл�
 
 test("страница показывает SLA и кнопку времени", async () => {
   const mod = (await import(pathToFileURL(join(outDir, "app.js")).href)) as Record<string, any>;
+  // Реестр ситуаций наполняется так же, как это делает загрузчик в браузере.
+  (mod as unknown as { setSituationData: (data: unknown) => void }).setSituationData(SITUATION_DATA);
   const graph = mod.buildProcessGraph(mod.NODES);
   const waited = mod.applyAction(mod.createState(graph, 5), { kind: "wait", hours: 30 });
   expect(waited.state.session.clock).toBe(30);
@@ -85,6 +96,8 @@ test("страница показывает SLA и кнопку времени",
 
 test("карточка заявки показывает ситуацию регламента и её шаги", async () => {
   const mod = (await import(pathToFileURL(join(outDir, "app.js")).href)) as Record<string, any>;
+  // Реестр ситуаций наполняется так же, как это делает загрузчик в браузере.
+  (mod as unknown as { setSituationData: (data: unknown) => void }).setSituationData(SITUATION_DATA);
   const graph = mod.buildProcessGraph(mod.NODES);
   const state = mod.createState(graph, 7);
   const incident = state.session.incidents[8];

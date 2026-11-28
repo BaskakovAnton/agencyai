@@ -1,3 +1,5 @@
+import { findSituation, nodesForSituation as lookupNodes, normalizeSituationId, situationsForNode as lookupForNode } from "../core/situation-lookup.ts";
+import type { SituationData } from "./situation-registry.ts";
 import type { Situation, SituationSection } from "../types.ts";
 import { BEFORE_SITUATIONS } from "./situations/before.ts";
 import { DURING_SITUATIONS } from "./situations/during.ts";
@@ -24,26 +26,21 @@ export const SITUATION_SECTIONS: Readonly<Record<SituationSection, string>> = {
   feedback: "8.4 Отчётность",
 };
 
-/** Гибкая ссылка на ситуацию: 9, С9, c9, s9 → С9. */
-export const normalizeSituationId = (ref: string): string => {
-  const digits = /\d+/.exec(ref.trim());
-  return digits ? "С" + String(Number.parseInt(digits[0] as string, 10)) : ref.trim().toUpperCase();
-};
 
 /** Поиск ситуации по id. */
-export const situationById = (id: string): Situation | undefined =>
-  SITUATIONS.find((item) => item.id === normalizeSituationId(id));
+export const situationById = (id: string): Situation | undefined => findSituation(SITUATIONS, id);
 
 /** Ситуации, встречающиеся на узле процесса. */
-export const situationsForNode = (nodeId: string): readonly Situation[] =>
-  (NODE_SITUATIONS[nodeId] ?? []).map((id) => situationById(id)).filter((item): item is Situation => item !== undefined);
+export const situationsForNode = (nodeId: string): readonly Situation[] => lookupForNode(SITUATIONS, NODE_SITUATIONS, nodeId);
 
 /** Узлы, на которых встречается ситуация. */
-export const nodesForSituation = (id: string): readonly string[] => {
-  const target = normalizeSituationId(id);
-  return Object.entries(NODE_SITUATIONS)
-    .filter(([, ids]) => ids.includes(target))
-    .map(([nodeId]) => nodeId);
-};
+export const nodesForSituation = (id: string): readonly string[] => lookupNodes(NODE_SITUATIONS, id);
 
-export { NODE_SITUATIONS };
+export { NODE_SITUATIONS, normalizeSituationId };
+
+/** Данные времени сборки одним объектом: их пишет сборка и ими наполняются тесты и CLI. */
+export const SITUATION_DATA: SituationData = {
+  situations: SITUATIONS,
+  sections: SITUATION_SECTIONS,
+  nodeSituations: NODE_SITUATIONS,
+};

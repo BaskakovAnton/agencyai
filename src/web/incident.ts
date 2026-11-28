@@ -4,7 +4,7 @@ import { addHours, dayOf, DEMO_ORIGIN, formatStamp, incidentAt, isVisible } from
 import { NODE_MESSAGES } from "../data/messages.ts";
 import { GROUP_TITLES, PRIORITY_TITLES, ROLE_NAMES } from "../data/roles.ts";
 import { SLA_PROFILES } from "../data/sla.ts";
-import { situationById } from "../data/situations.ts";
+import { situationById } from "../data/situation-registry.ts";
 import type { Graph, Incident, Priority } from "../types.ts";
 import { PHASE_TITLES, PHASE_TONES, slaHoursLeft, type Tone } from "./overview.ts";
 import type { OrgQuery } from "../core/org/repository.ts";

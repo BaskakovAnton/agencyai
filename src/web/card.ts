@@ -4,7 +4,7 @@ import { branchesOf, neighborsOf } from "../core/graph.ts";
 import { roleAccess } from "../core/roles.ts";
 import { slaStatus } from "../core/sla.ts";
 import { branchShares } from "../data/edges.ts";
-import { situationById } from "../data/situations.ts";
+import { situationById } from "../data/situation-registry.ts";
 import type { WebState } from "./session.ts";
 
 const esc = (s: string): string =>

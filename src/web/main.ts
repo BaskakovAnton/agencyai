@@ -1,3 +1,4 @@
+import { loadSituationData } from "./remote-data.ts";
 import { chatAt, conversationFor, messagesUpTo } from "../core/conversation.ts";
 import { buildGantt } from "../core/gantt.ts";
 import { buildStory } from "../core/story.ts";
@@ -25,7 +26,15 @@ export { afterMove, pauseSlaAt, resumeSlaAt, slaStatus, startSla, withClock } fr
 export { PAUSE_REASONS, SLA_PROFILES, hoursFor } from "../data/sla.ts";
 export { NODE_MESSAGES, messageFor } from "../data/messages.ts";
 export { HERO_GAPS, HERO_INCIDENT_ID, HERO_ROUTE, HERO_START, HERO_TITLE } from "../data/hero.ts";
-export { SITUATIONS, SITUATION_SECTIONS, nodesForSituation, normalizeSituationId, situationById, situationsForNode } from "../data/situations.ts";
+export {
+  currentSections as SITUATION_SECTIONS,
+  currentSituations as SITUATIONS,
+  nodesForSituation,
+  normalizeSituationId,
+  setSituationData,
+  situationById,
+  situationsForNode,
+} from "../data/situation-registry.ts";
 export { chatAt, conversationFor, messagesUpTo } from "../core/conversation.ts";
 export { buildGantt } from "../core/gantt.ts";
 export { dayEvents } from "../core/events.ts";
@@ -55,6 +64,18 @@ if (typeof document !== "undefined") {
     // Орг-модель (UX-2…UX-4) подключается к экранам через порты репозитория.
     mountRouter(graph, story, createDemoOrgRepository(graph).repository);
   };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
-  else start();
+  // Данные регламента нужны модели: грузим их до первого экрана и честно сообщаем об отказе.
+  const boot = async (): Promise<void> => {
+    const loaded = await loadSituationData();
+    if (!loaded.ok) {
+      const host = document.querySelector("#view");
+      if (host !== null) {
+        host.innerHTML = '<section class="panel"><h1>Данные не загружены</h1><p class="muted">' + loaded.reason + "</p></section>";
+      }
+      return;
+    }
+    start();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { void boot(); });
+  else void boot();
 }

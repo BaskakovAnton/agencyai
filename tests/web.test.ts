@@ -2,6 +2,7 @@ import { expect, test, beforeAll } from "bun:test";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { SITUATION_DATA } from "../src/data/situations.ts";
 import { pathToFileURL } from "node:url";
 import { buildWeb } from "../scripts/build-web.ts";
 import { buildGraph } from "../src/core/graph.ts";
@@ -67,6 +68,8 @@ test("когорты и таблица срочности убраны из ин
 
 test("паритет: история с датами и переписка на странице совпадают с ядром", async () => {
   const mod = (await import(pathToFileURL(join(outDir, "app.js")).href)) as Record<string, any>;
+  // Реестр ситуаций наполняется так же, как это делает загрузчик в браузере.
+  (mod as unknown as { setSituationData: (data: unknown) => void }).setSituationData(SITUATION_DATA);
   const page = mod.demoModel();
   expect(page.incidents.length).toBe(30);
   expect(page.story.days.length).toBeGreaterThan(15);
@@ -104,6 +107,8 @@ test("паритет: история с датами и переписка на 
 
 test("паритет: логика на странице совпадает с ядром", async () => {
   const mod = (await import(pathToFileURL(join(outDir, "app.js")).href)) as Record<string, any>;
+  // Реестр ситуаций наполняется так же, как это делает загрузчик в браузере.
+  (mod as unknown as { setSituationData: (data: unknown) => void }).setSituationData(SITUATION_DATA);
   const graph = buildGraph(NODES);
   const core = generateIncidents(graph, mulberry32(7));
   const onPage = mod.generateIncidents(mod.buildGraph(mod.NODES), mod.mulberry32(7));

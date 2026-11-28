@@ -1,6 +1,6 @@
 import type { Graph, Incident, Situation } from "../types.ts";
 import { CATEGORIES, type IncidentCategory } from "../data/categories.ts";
-import { SITUATIONS } from "../data/situations.ts";
+import { currentSituations } from "../data/situation-registry.ts";
 import { createIncident } from "./incident.ts";
 
 /**
@@ -11,7 +11,7 @@ export const generateIncidents = (
   graph: Graph,
   rand: () => number,
   categories: readonly IncidentCategory[] = CATEGORIES,
-  situations: readonly Situation[] = SITUATIONS,
+  situations: readonly Situation[] = currentSituations(),
 ): readonly Incident[] =>
   graph.order.map((nodeId, index) =>
     createIncident({

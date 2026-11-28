@@ -7,7 +7,7 @@ import { addHours, dayOf, historyUpTo, incidentAt, visibleAt } from "../core/tim
 import { dayShift } from "../core/periods.ts";
 import { NODE_MESSAGES } from "../data/messages.ts";
 import { ROLE_NAMES } from "../data/roles.ts";
-import { situationById } from "../data/situations.ts";
+import { situationById } from "../data/situation-registry.ts";
 import { slaTextFor } from "./overview.ts";
 import { incidentAssigneeName, incidentDepartmentName } from "./org-integration.ts";
 import { departmentFilterActive, matchesDepartment, matchesView } from "./incidents-view-filter.ts";

@@ -1,6 +1,8 @@
 import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import { INBOX_DATA_FILE, serializeInboxData } from "../src/core/inbox-shape.ts";
 import { INBOX_APPEALS } from "../src/data/inbox-demo.ts";
+import { SITUATION_DATA_FILE, serializeSituationData } from "../src/data/situation-registry.ts";
+import { SITUATION_DATA } from "../src/data/situations.ts";
 import { join } from "node:path";
 
 export interface BuildOptions {
@@ -56,10 +58,12 @@ export const buildWeb = async (options: BuildOptions): Promise<readonly string[]
     ["src/web/print.css", "print.css"],
   ];
   // Данные демонстрационного набора отдельным файлом: лежат рядом со страницей и грузятся по требованию.
+  const situationsPath = join(outDir, SITUATION_DATA_FILE);
+  await writeFile(situationsPath, serializeSituationData(SITUATION_DATA), "utf8");
   const dataPath = join(outDir, INBOX_DATA_FILE);
   await writeFile(dataPath, serializeInboxData(INBOX_APPEALS), "utf8");
 
-  const copied = [bundlePath, dataPath];
+  const copied = [bundlePath, dataPath, situationsPath];
   for (const [from, to] of assets) {
     const target = join(outDir, to);
     await copyFile(from, target);
