@@ -3,7 +3,7 @@ import { toReportAppeals, type InboxDataAppeal } from "../core/inbox-shape.ts";
 import { buildReminders } from "../core/reminders.ts";
 import { REPORT_PRESETS, renderReportPage } from "./report-html.ts";
 import { createIndexedDbBackend, exportState, importState, renderLocalDataPanel, resetState, saveCurrentState } from "./local-data.ts";
-import { loadInboxAppeals } from "./remote-data.ts";
+import { resolveInboxSource, SOURCE_TITLES, type InboxSource } from "./inbox-source.ts";
 
 /** Экран «Отчёт»: сводка, сроки и локальные данные. Набор грузится файлом, а не из бандла. */
 export const mountReport = (root: HTMLElement): void => {
@@ -13,6 +13,7 @@ export const mountReport = (root: HTMLElement): void => {
   const backend = createIndexedDbBackend();
   let items: readonly InboxDataAppeal[] | null = null;
   let failure = "";
+  let source: InboxSource = "demo";
 
   const presetOf = () => REPORT_PRESETS.find((preset) => preset.id === presetId) ?? (REPORT_PRESETS[0] as (typeof REPORT_PRESETS)[number]);
   const appealsOf = (source: readonly InboxDataAppeal[]): readonly ReportAppeal[] => toReportAppeals(source);
@@ -29,7 +30,7 @@ export const mountReport = (root: HTMLElement): void => {
     const preset = presetOf();
     const report = buildAppealsReport(appealsOf(items), preset.period, preset.now);
     const reminders = buildReminders(report.rows.map((row) => row.appeal), preset.now);
-    root.innerHTML = renderReportPage(report, preset.period, presetId, reminders) + renderLocalDataPanel(localMessage, savedAt);
+    root.innerHTML = renderReportPage(report, preset.period, presetId, reminders) + renderLocalDataPanel(localMessage, savedAt, SOURCE_TITLES[source]);
   };
 
   const downloadCsv = (): void => {
@@ -68,6 +69,8 @@ export const mountReport = (root: HTMLElement): void => {
       } else if (action === "reset") {
         savedAt = "";
         localMessage = await resetState(backend);
+        await load(false);
+        return;
       }
       paint();
     })();
@@ -83,10 +86,19 @@ export const mountReport = (root: HTMLElement): void => {
     })();
   });
 
+  const load = async (repaint = true): Promise<void> => {
+    const result = await resolveInboxSource(backend);
+    source = result.source;
+    if (result.source === "failed") {
+      items = null;
+      failure = result.reason;
+    } else {
+      failure = "";
+      items = result.appeals;
+    }
+    if (repaint) paint();
+  };
+
   paint();
-  void loadInboxAppeals().then((result) => {
-    if (result.ok) items = result.appeals;
-    else failure = result.reason;
-    paint();
-  });
+  void load();
 };

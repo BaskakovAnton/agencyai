@@ -43,7 +43,7 @@ export const createIndexedDbBackend = (): StorageBackend => {
   };
 };
 
-export const renderLocalDataPanel = (message: string, savedAt: string): string =>
+export const renderLocalDataPanel = (message: string, savedAt: string, source = ""): string =>
   '<section class="local-data" data-local-data>' +
   '<h2 class="report-title">Локальные данные</h2>' +
   '<p class="live-note" data-local-badge>Локальные данные: сохраняются в браузере, сервера нет. ФИО жителей не сохраняются.</p>' +
@@ -52,6 +52,7 @@ export const renderLocalDataPanel = (message: string, savedAt: string): string =
   '<button class="button" data-local-action="export">Выгрузить JSON</button>' +
   '<label class="button local-file">Загрузить файл<input type="file" accept="application/json,.json" data-local-action="import" /></label>' +
   '<button class="button" data-local-action="reset">Сбросить к демо</button></div>' +
+  (source === "" ? "" : '<p class="muted" data-local-source>' + esc(source) + "</p>") +
   '<p class="muted" data-local-status>' + esc(message) + (savedAt === "" ? "" : " Сохранено: " + esc(savedAt.slice(0, 16).replace("T", " ")) + ".") + "</p>" +
   "</section>";
 

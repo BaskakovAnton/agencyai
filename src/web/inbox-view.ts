@@ -1,8 +1,9 @@
 import { OPERATORS, operatorById, visibleAppeals, type Operator } from "../core/access.ts";
 import { createAuditLog, recordAudit } from "../core/audit.ts";
+import { createIndexedDbBackend } from "./local-data.ts";
 import { filterInbox, type InboxDataAppeal, type InboxDataFilter } from "../core/inbox-shape.ts";
 import { renderInboxAudit, renderInboxFilters, renderInboxList, renderInboxNotice, renderInboxOperators, renderInboxSummary } from "./inbox-html.ts";
-import { loadInboxAppeals } from "./remote-data.ts";
+import { resolveInboxSource, SOURCE_TITLES, type InboxSource } from "./inbox-source.ts";
 
 /** Экран «Входящие»: данные грузятся файлом, видимость и права зависят от оператора. */
 export const mountInbox = (root: HTMLElement): void => {
@@ -11,6 +12,7 @@ export const mountInbox = (root: HTMLElement): void => {
   const audit = createAuditLog();
   let items: readonly InboxDataAppeal[] | null = null;
   let failure = "";
+  let source: InboxSource = "demo";
 
   const paint = (): void => {
     if (failure !== "") {
@@ -30,6 +32,7 @@ export const mountInbox = (root: HTMLElement): void => {
       renderInboxFilters(filter) +
       renderInboxList(visible) +
       renderInboxAudit(operator, audit.entries) +
+      '<p class="muted" data-inbox-source>' + SOURCE_TITLES[source] + "</p>" +
       '<p class="muted inbox-note">Прототип: записи демонстрационные (файл <code>inbox.json</code>, в бандл не входит), права — из <code>src/core/access.ts</code>, журнал ведётся в памяти страницы. ' +
       "Приём ведёт заглушка <code>bun run api:serve</code>.</p></section>";
   };
@@ -61,10 +64,18 @@ export const mountInbox = (root: HTMLElement): void => {
     paint();
   });
 
+  const load = (): void => {
+    void resolveInboxSource(createIndexedDbBackend()).then((result) => {
+      source = result.source;
+      if (result.source === "failed") failure = result.reason;
+      else {
+        failure = "";
+        items = result.appeals;
+      }
+      paint();
+    });
+  };
+
   paint();
-  void loadInboxAppeals().then((result) => {
-    if (result.ok) items = result.appeals;
-    else failure = result.reason;
-    paint();
-  });
+  load();
 };

@@ -35,6 +35,18 @@ test.describe("Локальные данные (пилот A3)", () => {
     expect(stored).toContain("ОБ-1015");
   });
 
+  test("сохранённое состояние поднимается при следующем открытии", async ({ page }) => {
+    await page.goto("/#report");
+    await expect(page.locator("[data-local-source]")).toContainText(/демонстрационный/i);
+    await page.locator('[data-local-action="save"]').click();
+    await expect(page.locator("[data-local-status]")).toContainText(/сохранено/i);
+    await page.reload();
+    await page.waitForSelector("[data-local-data]");
+    await expect(page.locator("[data-local-source]")).toContainText(/сохранённое состояние/i);
+    await page.locator('[data-local-action="reset"]').click();
+    await expect(page.locator("[data-local-source]")).toContainText(/демонстрационный/i);
+  });
+
   test("выгрузка JSON, импорт файла и сброс к демо", async ({ page }) => {
     await page.goto("/#report");
     await page.locator('[data-local-action="save"]').click();

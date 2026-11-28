@@ -44,6 +44,20 @@ export const toReportAppeals = (items: readonly InboxDataAppeal[]): readonly Rep
     assignee: item.assignee,
   }));
 
+/** Обратное преобразование: из формы отчёта в форму набора (например, из сохранённого снимка). */
+export const toInboxDataAppeals = (items: readonly ReportAppeal[]): readonly InboxDataAppeal[] =>
+  items.map((item) => ({
+    publicNumber: item.publicNumber,
+    channel: item.channel,
+    stream: item.stream,
+    status: item.status,
+    subject: item.subject,
+    citizen: item.citizenName,
+    receivedAt: item.createdAt,
+    dueAt: item.dueAt,
+    assignee: item.assignee,
+  }));
+
 const asRecord = (value: unknown): Record<string, unknown> | null =>
   typeof value === "object" && value !== null ? (value as Record<string, unknown>) : null;
 
