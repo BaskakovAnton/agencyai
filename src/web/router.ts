@@ -102,7 +102,7 @@ export const mountRouter = (graph: Graph, story: Story, org?: OrgRepository): vo
     else if (route.name === "dashboard") mountDashboard(view, graph, story, route, org); // период берётся из route.period
     else if (route.name === "appeal") mountAppeal(view);
   else if (route.name === "inbox") mountInbox(view);
-  else if (route.name === "report") mountReport(view);
+  else if (route.name === "report") mountReport(view, org);
   else if (route.name === "incidents") mountIncidents(view, graph, story, route, org);
     else mountIncident(view, graph, story, route, { org });
   };

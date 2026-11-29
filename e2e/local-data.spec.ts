@@ -30,7 +30,10 @@ test.describe("Локальные данные (пилот A3)", () => {
     await page.waitForSelector("[data-local-data]");
     const stored = await readStored(page);
     expect(stored).toBeTruthy();
-    expect(stored).toContain('"version": 1');
+    expect(stored).toContain('"version": 2');
+    // Подпункт 1.1: снимок несёт не только обращения, но и рабочее пространство орг-модели.
+    const parsed = JSON.parse(stored ?? "{}") as { workspace?: string };
+    expect((parsed.workspace ?? "").length).toBeGreaterThan(2);
     expect(stored).not.toContain("Мария");
     expect(stored).toContain("ОБ-1015");
   });
@@ -60,8 +63,9 @@ test.describe("Локальные данные (пилот A3)", () => {
     expect(download.suggestedFilename()).toBe("deputat360-state.json");
 
     const incoming = {
-      version: 1,
+      version: 2,
       savedAt: "2026-01-02T12:00:00.000Z",
+      workspace: "",
       appeals: [
         {
           publicNumber: "ОБ-9001",

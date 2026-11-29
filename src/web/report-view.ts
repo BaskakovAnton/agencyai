@@ -1,12 +1,13 @@
 import { buildAppealsReport, reportToCsv, type ReportAppeal } from "../core/appeals-report.ts";
 import { toReportAppeals, type InboxDataAppeal } from "../core/inbox-shape.ts";
+import type { OrgRepository } from "../core/org/repository.ts";
 import { buildReminders } from "../core/reminders.ts";
 import { REPORT_PRESETS, renderReportPage } from "./report-html.ts";
 import { createIndexedDbBackend, exportState, importState, renderLocalDataPanel, resetState, saveCurrentState } from "./local-data.ts";
 import { resolveInboxSource, SOURCE_TITLES, type InboxSource } from "./inbox-source.ts";
 
 /** Экран «Отчёт»: сводка, сроки и локальные данные. Набор грузится файлом, а не из бандла. */
-export const mountReport = (root: HTMLElement): void => {
+export const mountReport = (root: HTMLElement, org?: OrgRepository): void => {
   let presetId = "2026-01";
   let localMessage = "Состояние ещё не сохранялось.";
   let savedAt = "";
@@ -17,6 +18,26 @@ export const mountReport = (root: HTMLElement): void => {
 
   const presetOf = () => REPORT_PRESETS.find((preset) => preset.id === presetId) ?? (REPORT_PRESETS[0] as (typeof REPORT_PRESETS)[number]);
   const appealsOf = (source: readonly InboxDataAppeal[]): readonly ReportAppeal[] => toReportAppeals(source);
+
+  // Рабочее пространство берём у репозитория: снимок должен хранить и орг-модель (пункт 4, подпункт 1).
+  const workspaceText = (): string => {
+    if (org === undefined) return "";
+    try {
+      return JSON.stringify(org.load());
+    } catch {
+      return "";
+    }
+  };
+  const restoreWorkspace = (text: string): string => {
+    if (text === "") return "";
+    if (org === undefined) return " Рабочее пространство в файле есть, но репозиторий недоступен.";
+    try {
+      org.save(JSON.parse(text) as ReturnType<OrgRepository["load"]>);
+      return " Рабочее пространство восстановлено.";
+    } catch {
+      return " Рабочее пространство в файле не удалось прочитать.";
+    }
+  };
 
   const paint = (): void => {
     if (failure !== "") {
@@ -63,7 +84,7 @@ export const mountReport = (root: HTMLElement): void => {
     void (async () => {
       if (action === "save" && items !== null) {
         savedAt = new Date().toISOString();
-        localMessage = await saveCurrentState(backend, items, savedAt);
+        localMessage = await saveCurrentState(backend, items, savedAt, workspaceText());
       } else if (action === "export") {
         localMessage = await exportState(backend);
       } else if (action === "reset") {
@@ -82,7 +103,8 @@ export const mountReport = (root: HTMLElement): void => {
     const file = input?.files?.[0];
     if (file === undefined) return;
     void (async () => {
-      localMessage = await importState(backend, await file.text());
+      const imported = await importState(backend, await file.text());
+      localMessage = imported.message + restoreWorkspace(imported.workspace);
       paint();
     })();
   });

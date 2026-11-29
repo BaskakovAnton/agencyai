@@ -60,9 +60,10 @@ export const saveCurrentState = async (
   backend: StorageBackend,
   appeals: readonly InboxDataAppeal[],
   now: string,
+  workspace = "",
 ): Promise<string> => {
   try {
-    await backend.write(serializeSnapshot(createSnapshot(toReportAppeals(appeals), now)));
+    await backend.write(serializeSnapshot(createSnapshot(toReportAppeals(appeals), now, workspace)));
     return "Состояние сохранено в браузере.";
   } catch {
     return "Не удалось сохранить состояние.";
@@ -82,11 +83,17 @@ export const exportState = async (backend: StorageBackend): Promise<string> => {
   return "Файл состояния выгружен.";
 };
 
-export const importState = async (backend: StorageBackend, text: string): Promise<string> => {
+export interface ImportResult {
+  readonly message: string;
+  /** Рабочее пространство из файла: пустая строка — в файле его не было. */
+  readonly workspace: string;
+}
+
+export const importState = async (backend: StorageBackend, text: string): Promise<ImportResult> => {
   const parsed = parseSnapshot(text);
-  if (!parsed.ok) return "Файл не принят: " + parsed.reason;
+  if (!parsed.ok) return { message: "Файл не принят: " + parsed.reason, workspace: "" };
   await backend.write(serializeSnapshot(parsed.snapshot));
-  return "Состояние загружено из файла: обращений " + parsed.snapshot.appeals.length + ".";
+  return { message: "Состояние загружено из файла: обращений " + parsed.snapshot.appeals.length + ".", workspace: parsed.snapshot.workspace };
 };
 
 export const resetState = async (backend: StorageBackend): Promise<string> => {
