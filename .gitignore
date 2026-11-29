@@ -1,5 +1,11 @@
 # ОС и редакторы
 Thumbs.db
+# Системные файлы Windows (случайно попавшие из %SystemDrive%)
+%SystemDrive%/
+/SystemDrive/
+# Системные файлы Windows (случайно попавшие из %SystemDrive%)
+%SystemDrive%/
+/SystemDrive/
 desktop.ini
 .DS_Store
 .vscode/
@@ -8,6 +14,8 @@ desktop.ini
 # Логи и временное
 *.log
 *.tmp
+e2e-*-output.txt
+e2e-*-output.txt
 
 # Секреты и локальные настройки
 .env
