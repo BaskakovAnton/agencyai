@@ -63,6 +63,8 @@ export interface IncidentView {
   readonly transfers: readonly TransferRow[];
   /** Доступные операции подтверждения для выбранного пользователя. */
   readonly actions: OrgActions | null;
+  /** Сообщения переписки по заявке: роль, дата, текст. */
+  readonly chatMessages?: readonly { role: string; at: string; text: string }[];
   /** Текущий пользователь действий и список демонстрационных пользователей. */
   readonly actorUserId: string | null;
   readonly actorOptions: readonly { readonly id: string; readonly label: string }[];

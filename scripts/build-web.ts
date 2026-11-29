@@ -57,6 +57,7 @@ export const buildWeb = async (options: BuildOptions): Promise<readonly string[]
     ["src/web/appeal.css", "appeal.css"],
     ["src/web/appeals.css", "appeals.css"],
     ["src/web/dashboard.css", "dashboard.css"],
+    ["src/web/history.css", "history.css"],
     ["src/web/feed.css", "feed.css"],
     ["src/web/print.css", "print.css"],
   ];

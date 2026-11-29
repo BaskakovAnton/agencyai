@@ -11,6 +11,7 @@ export const SCREEN_STYLES: Readonly<Partial<Record<RouteName, readonly string[]
   report: ["appeals.css"],
   feed: ["feed.css"],
   dashboard: ["dashboard.css"],
+  incident: ["history.css"],
 };
 
 export const stylesForRoute = (route: RouteName): readonly string[] => SCREEN_STYLES[route] ?? [];

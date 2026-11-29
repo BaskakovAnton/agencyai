@@ -134,11 +134,12 @@
 .fact-value[data-tone="amber"] { color: var(--color-warning-text); }
 .fact-value[data-tone="green"] { color: var(--color-success-text); }
 .step-list { display: grid; gap: 0; }
-.step { position: relative; display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 0 0 18px; }
-.step:not(:last-child):before { content: ""; position: absolute; left: 7px; top: 15px; bottom: 0; width: 1px; background: var(--color-step-line); }
-.step-mark { position: relative; z-index: 1; width: 15px; height: 15px; margin-top: 2px; border: 3px solid var(--color-surface); border-radius: 50%; background: var(--color-step-mark); box-shadow: 0 0 0 1px var(--color-step-mark-ring); }
+.step { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding: 0 0 20px; }
+.step:not(:last-child):before { content: ""; position: absolute; left: 10px; top: 20px; bottom: 0; width: 1px; background: var(--color-step-line); }
 .step.done .step-mark { background: var(--color-success-step); box-shadow: 0 0 0 1px var(--color-success-step-ring); }
 .step.current .step-mark { background: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary-soft); }
+
+
 .step-title { color: var(--color-text-strong-muted); font-size: 12px; font-weight: 750; }
 .step-caption { margin-top: 3px; color: var(--color-text-muted); font-size: 12px; }
 .summary-big { margin-top: 10px; font-size: 26px; font-weight: 800; letter-spacing: -.7px; }

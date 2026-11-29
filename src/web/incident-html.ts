@@ -45,8 +45,14 @@ const historyBlock = (view: IncidentView): string =>
       }).join("") +
       "</ul>";
 
-const chatBlock = (view: IncidentView, day: string): string =>
-  '<p class="muted">Просмотр переписки доступен на <a href="' + hrefChat(view.id, day) + '">отдельной странице</a>.</p>';
+const chatBlock = (view: IncidentView, day: string): string => {
+  if (view.chatMessages && view.chatMessages.length > 0) {
+    return view.chatMessages.map((msg) =>
+      '<div class="chat-msg" style="padding:6px 0;border-bottom:1px solid var(--color-border)"><b>' + esc(msg.role) + '</b> <span class="muted">' + esc(msg.at ?? '') + '</span><p style="margin:2px 0 0">' + esc(msg.text) + '</p></div>'
+    ).join('');
+  }
+  return '<p class="muted">Просмотр переписки доступен на <a href="' + hrefChat(view.id, day) + '">отдельной странице</a>.</p>';
+};
 
 export const renderIncident = (
   view: IncidentView,
