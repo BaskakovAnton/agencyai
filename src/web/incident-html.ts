@@ -20,8 +20,7 @@ const factsBlock = (view: IncidentView): string =>
   '<div class="detail-facts">' +
   view.facts
     .map((fact) =>
-      '<div class="fact"><span class="fact-label">' + esc(fact.label) + '<span class="fact-value">' + esc(fact.value) + "</span></span></div>",
-    )
+      '<div class="fact"><span class="fact-label">' + esc(fact.label) + '<span class="fact-value">' + esc(fact.value) + "</span></span></div>")
     .join("") +
   "</div>";
 
@@ -37,16 +36,12 @@ const historyBlock = (view: IncidentView): string =>
   view.steps.length === 0
     ? renderEmptyState("История пуста")
     : '<ul class="step-list">' +
-      view.steps
-        .map(
-          (step) =>
-            '<li class="step">' +
-            '<span class="step-mark"></span>' +
-            '<span class="step-title">' + esc(step.nodeTitle) + "</span>" +
-            '<span class="step-caption">' + esc(step.caption) + "</span>" +
-            "</li>",
-        )
-        .join("") +
+      view.steps.map((step) =>
+        '<li class="step">' +
+        '<span class="step-mark"></span>' +
+        '<span class="step-title">' + esc(step.nodeTitle) + "</span>" +
+        '<span class="step-caption">' + esc(step.caption) + "</span></li>"
+      ).join("") +
       "</ul>";
 
 const chatBlock = (view: IncidentView, day: string): string =>
@@ -62,16 +57,17 @@ export const renderIncident = (
     '<button class="incident-tab on" data-incident-tab="main" role="tab" aria-selected="true">Основное</button>' +
     '<button class="incident-tab" data-incident-tab="history" role="tab" aria-selected="false">История</button>' +
     '<button class="incident-tab" data-incident-tab="chat" role="tab" aria-selected="false">Переписка</button></div>';
-  const mainContent =
-    '<div class="detail-grid">' +
+
+  // Вкладка Основное — 2 колонки
+  const mainTab =
+    '<div class="detail-grid" data-incident-tab-content="main">' +
     "<div>" +
     '<div class="section-gap">' +
     renderPanel({
       title: view.title,
       subtitle: view.category + " · создано " + view.createdLabel,
       actions: renderBadge(view.priorityTitle, view.priorityTone),
-      body:
-        '<div class="case-id">' + view.caseLabel + "</div>" + factsBlock(view) +
+      body: '<div class="case-id">' + view.caseLabel + "</div>" + factsBlock(view) +
         '<div class="section-gap"><div class="fact-label">Описание</div><p class="muted">' + esc(view.description) + "</p></div>" +
         renderReadOnlyNotice("Режим демонстрации: сведения доступны только для просмотра"),
     }) +
@@ -80,23 +76,30 @@ export const renderIncident = (
     "</div>" +
     "<div>" +
     '<div data-sla>' + renderPanel({ title: "Контроль SLA", body: slaBlock(view) }) + "</div>" +
-    (view.orgSummary === null
-      ? ""
-      : '<div class="section-gap" data-org-confirmation>' + confirmationBlock(view, options.historical === true, day) + "</div>") +
+    (view.orgSummary === null ? "" : '<div class="section-gap" data-org-confirmation>' + confirmationBlock(view, options.historical === true, day) + "</div>") +
     '<div class="section-gap">' + renderPanel({ title: "Участники", body: participantsBlock(view) }) + "</div>" +
     '<div class="section-gap" data-links>' + renderPanel({ title: "Связанные представления", body: linksBlock(view, day) }) + "</div>" +
     "</div></div>";
-  const historyContent = '<div class="detail-grid" data-incident-tab="history" hidden>' +
+
+  // Вкладка История — 1 колонка
+  const historyTab =
+    '<div class="detail-grid" data-incident-tab-content="history" hidden>' +
+    '<div style="grid-column: 1 / -1">' +
     '<div class="section-gap">' +
     renderPanel({ title: "История прохождения", subtitle: "Полный список событий", body: historyBlock(view) }) +
-    "</div></div>";
-  const chatContent = '<div class="detail-grid" data-incident-tab="chat" hidden>' +
+    "</div></div></div>";
+
+  // Вкладка Переписка — 1 колонка
+  const chatTab =
+    '<div class="detail-grid" data-incident-tab-content="chat" hidden>' +
+    '<div style="grid-column: 1 / -1">' +
     '<div class="section-gap">' +
     renderPanel({ title: "Переписка", subtitle: "Сообщения по обращению", body: chatBlock(view, day) }) +
-    "</div></div>";
+    "</div></div></div>";
+
   return '<section class="incident-detail" data-incident-detail data-incident="' + view.id + '">' +
     '<div class="toolbar">' + daySelect(days, day) + '<span class="grow"></span><a class="panel-link" href="' + hrefIncidents(day) + '">Все обращения →</a></div>' +
-    tabs + mainContent + historyContent + chatContent +
+    tabs + mainTab + historyTab + chatTab +
     "</section>";
 };
 
