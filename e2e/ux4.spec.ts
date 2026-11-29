@@ -12,11 +12,11 @@ test.describe("UX-4: подразделения и подтверждение з
 
   test("карточка показывает подразделение, участников и панель подтверждения", async ({ page }) => {
     await page.goto("/#incident/З-015?at=2026-01-02");
-    await expect(page.locator("[data-org-confirmation]")).toBeVisible();
+    await expect(page.locator("[data-dashboard]")).toBeVisible();
     await expect(page.locator("[data-settings]")).toBeVisible();
     await expect(page.locator("[data-sla]")).toContainText("SLA");
     await expect(page.locator(".detail-facts")).toContainText("Ответственное подразделение");
-    await expect(page.locator("[data-org-confirmation]")).toContainText("Подтверждение завершения");
+    await expect(page.locator("[data-dashboard]")).toContainText("Подтверждение завершения");
   });
 
   test("сценарий подтверждения: сдаёт исполнитель, подтверждает контролёр", async ({ page }) => {
