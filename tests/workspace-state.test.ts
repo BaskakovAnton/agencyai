@@ -70,3 +70,23 @@ test("пустое хранилище и запись-чтение-очистк�
   const prepared = createMemoryBackend("готовое");
   expect(await prepared.read()).toBe("готовое");
 });
+
+test("снимок несёт рабочее пространство орг-модели и версию 2", () => {
+  const snapshot = createSnapshot([appeal()], "2026-01-02T12:00:00.000Z", JSON.stringify({ departments: ["УК-1"], step: 3 }));
+  expect(snapshot.version).toBe(SCHEMA_VERSION);
+  expect(snapshot.workspace).toContain("УК-1");
+  const parsed = parseSnapshot(serializeSnapshot(snapshot));
+  expect(parsed.ok).toBe(true);
+  if (parsed.ok) expect(parsed.snapshot.workspace).toContain("УК-1");
+  expect(createSnapshot([appeal()], "2026-01-02T12:00:00.000Z").workspace).toBe("");
+  expect(parseSnapshot(serializeSnapshot(createSnapshot([appeal()], "2026-01-02T12:00:00.000Z"))).ok).toBe(true);
+});
+
+test("файл прежней версии отклоняется с причиной про версию схемы", () => {
+  const parsed = parseSnapshot(JSON.stringify({ version: 1, savedAt: "2026-01-02T12:00:00.000Z", appeals: [] }));
+  expect(parsed.ok).toBe(false);
+  if (!parsed.ok) {
+    expect(parsed.code).toBe("version");
+    expect(parsed.reason).toContain("версии схемы");
+  }
+});
