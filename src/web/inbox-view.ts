@@ -1,6 +1,6 @@
 import { OPERATORS, operatorById, visibleAppeals, type Operator } from "../core/access.ts";
 import { createAuditLog, recordAudit } from "../core/audit.ts";
-import { createIndexedDbBackend } from "./local-data.ts";
+import { createIndexedDbBackend, loadAuditLog, saveAuditLog } from "./local-data.ts";
 import { filterInbox, toInboxDataAppeals, toIntakeStore, type InboxDataAppeal, type InboxDataFilter } from "../core/inbox-shape.ts";
 import { applyAppealAction } from "../core/appeal-actions.ts";
 import type { IntakeStore } from "../core/intake.ts";
@@ -11,7 +11,7 @@ import { resolveInboxSource, SOURCE_TITLES, type InboxSource } from "./inbox-sou
 export const mountInbox = (root: HTMLElement): void => {
   let operator: Operator = OPERATORS[2] as Operator;
   let filter: InboxDataFilter = {};
-  const audit = createAuditLog();
+  let audit = createAuditLog();
   let items: readonly InboxDataAppeal[] | null = null;
   let store: IntakeStore | null = null;
   let actionMessage = "";
@@ -41,7 +41,7 @@ export const mountInbox = (root: HTMLElement): void => {
       renderInboxAudit(operator, audit.entries) +
       (actionMessage === "" ? "" : '<p class="inbox-action-message" data-inbox-action-message>' + actionMessage + "</p>") +
       '<p class="muted" data-inbox-source>' + SOURCE_TITLES[source] + "</p>" +
-      '<p class="muted inbox-note">Прототип: записи демонстрационные (файл <code>inbox.json</code>, в бандл не входит), права — из <code>src/core/access.ts</code>, журнал ведётся в памяти страницы. ' +
+      '<p class="muted inbox-note">Прототип: записи демонстрационные (файл <code>inbox.json</code>, в бандл не входит), права — из <code>src/core/access.ts</code>, журнал доступа сохраняется в браузере. ' +
       "Приём ведёт заглушка <code>bun run api:serve</code>.</p></section>";
   };
 
@@ -71,6 +71,7 @@ export const mountInbox = (root: HTMLElement): void => {
           entityId: "",
           details: "открыт раздел «Входящие»",
         });
+        void saveAuditLog(audit.entries);
         paint();
       }
       return;
@@ -90,7 +91,11 @@ export const mountInbox = (root: HTMLElement): void => {
         items = result.appeals;
         store = toIntakeStore(result.appeals);
       }
-      paint();
+      // Поднимаем сохранённый журнал доступа
+      void loadAuditLog().then((entries) => {
+        audit = { entries: audit.entries.concat(entries) };
+        paint();
+      });
     });
   };
 

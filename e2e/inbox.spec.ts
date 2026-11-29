@@ -113,3 +113,24 @@ test.describe("Панель действий обращения (R-U2, R-U5)", (
     await expect(page.locator("[data-appeal-action]")).toHaveCount(0);
   });
 });
+
+test.describe("Журнал доступа: персистентность (пункт 2 очереди)", () => {
+  test("журнал переживает перезагрузку", async ({ page }) => {
+    await page.goto("/#inbox");
+    await expect(page.locator("[data-inbox-list]")).toBeVisible();
+    // Переключаемся на помощника — создаётся запись в журнале (view), но журнал не виден
+    await page.locator('[data-inbox-operator="assistant-1"]').click();
+    await expect(page.locator("[data-inbox-audit]")).toHaveCount(0);
+    // Переключаемся на руководителя — журнал виден, содержит запись о помощнике
+    await page.locator('[data-inbox-operator="supervisor"]').click();
+    const audit = page.locator("[data-inbox-audit]");
+    await expect(audit).toBeVisible();
+    await expect(audit).toContainText("Помощник 1");
+
+    // Перезагружаем страницу
+    await page.reload();
+    await page.waitForSelector("[data-inbox-list]");
+    await expect(page.locator("[data-inbox-audit]")).toBeVisible();
+    await expect(page.locator("[data-inbox-audit]")).toContainText("Помощник 1");
+  });
+});

@@ -5,43 +5,42 @@
 import { STATE_KEY, type StorageBackend } from "../core/storage-backend.ts";
 import { STORAGE_DB_NAME, STORAGE_STORE, createSnapshot, parseSnapshot, serializeSnapshot } from "../core/workspace-state.ts";
 import { toReportAppeals, type InboxDataAppeal } from "../core/inbox-shape.ts";
+import type { AuditEntry } from "../core/audit.ts";
 import { esc } from "./components.ts";
 
 /** IndexedDB: база deputat360, версия 1, хранилище workspace (R-S1). */
-export const createIndexedDbBackend = (): StorageBackend => {
-  const open = (): Promise<IDBDatabase> =>
-    new Promise((resolve, reject) => {
-      const request = indexedDB.open(STORAGE_DB_NAME, 1);
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        if (!db.objectStoreNames.contains(STORAGE_STORE)) db.createObjectStore(STORAGE_STORE);
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+const openDb = (): Promise<IDBDatabase> =>
+  new Promise((resolve, reject) => {
+    const request = indexedDB.open(STORAGE_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORAGE_STORE)) db.createObjectStore(STORAGE_STORE);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
 
-  const withStore = async <T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
-    const db = await open();
-    return new Promise<T>((resolve, reject) => {
-      const request = action(db.transaction(STORAGE_STORE, mode).objectStore(STORAGE_STORE));
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-  };
-
-  return {
-    read: async () => {
-      const value = await withStore("readonly", (store) => store.get(STATE_KEY));
-      return typeof value === "string" ? value : null;
-    },
-    write: async (value: string) => {
-      await withStore("readwrite", (store) => store.put(value, STATE_KEY));
-    },
-    clear: async () => {
-      await withStore("readwrite", (store) => store.delete(STATE_KEY));
-    },
-  };
+export const withStore = async <T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
+  const db = await openDb();
+  return new Promise<T>((resolve, reject) => {
+    const request = action(db.transaction(STORAGE_STORE, mode).objectStore(STORAGE_STORE));
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
 };
+
+export const createIndexedDbBackend = (): StorageBackend => ({
+  read: async () => {
+    const value = await withStore("readonly", (store) => store.get(STATE_KEY));
+    return typeof value === "string" ? value : null;
+  },
+  write: async (value: string) => {
+    await withStore("readwrite", (store) => store.put(value, STATE_KEY));
+  },
+  clear: async () => {
+    await withStore("readwrite", (store) => store.delete(STATE_KEY));
+  },
+});
 
 export const renderLocalDataPanel = (message: string, savedAt: string, source = ""): string =>
   '<section class="local-data" data-local-data>' +
@@ -99,4 +98,28 @@ export const importState = async (backend: StorageBackend, text: string): Promis
 export const resetState = async (backend: StorageBackend): Promise<string> => {
   await backend.clear();
   return "Хранилище очищено, показывается демонстрационная модель.";
+};
+
+/** Ключ для журнала доступа в IndexedDB. */
+export const AUDIT_KEY = "audit-log";
+
+/** Сохранить журнал доступа (прежние записи + новая). */
+export const saveAuditLog = async (entries: readonly AuditEntry[]): Promise<void> => {
+  await withStore("readwrite", (store) => store.put(JSON.stringify(entries), AUDIT_KEY));
+};
+
+/** Загрузить журнал доступа. */
+export const loadAuditLog = async (): Promise<readonly AuditEntry[]> => {
+  const value = await withStore("readonly", (store) => store.get(AUDIT_KEY));
+  if (value === undefined || value === null || typeof value !== "string") return [];
+  try {
+    return JSON.parse(value) as AuditEntry[];
+  } catch {
+    return [];
+  }
+};
+
+/** Очистить журнал доступа. */
+export const clearAuditLog = async (): Promise<void> => {
+  await withStore("readwrite", (store) => store.delete(AUDIT_KEY));
 };
