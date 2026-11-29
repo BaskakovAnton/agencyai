@@ -77,7 +77,7 @@ export const hrefChat = (incidentId: string, at: string): string =>
 const pageMeta = (route: Route): { readonly title: string; readonly subtitle: string } => {
   if (route.name === "feed") return { title: "Лента", subtitle: "Обращения, требующие внимания" };
   if (route.name === "settings") return { title: "Настройки", subtitle: "Роль, тема, журнал доступа" };
-  if (route.name === "dashboard") return { title: "Панель", subtitle: "Сводка на выбранную дату: KPI, внимание, подразделения и сроки" };
+  if (route.name === "dashboard") return { title: "Панель управления", subtitle: "Сводка по обращениям" };
   if (route.name === "incidents") return { title: "Обращения", subtitle: "Реестр демонстрационных заявок с фильтрами и поиском" };
   if (route.name === "incident") return { title: "Обращение " + (route.incidentId === "" ? "—" : route.incidentId), subtitle: "Контекст заявки, SLA, участники и подтверждение завершения" };
   if (route.name === "timeline") return { title: "Хронология", subtitle: "Git-граф и диаграмма Ганта на выбранную дату" };
