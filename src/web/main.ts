@@ -1,3 +1,4 @@
+import { initActiveRole, isRoleId, setActiveRole, syncRoleSelect } from "./active-role.ts";
 import { loadSituationData } from "./remote-data.ts";
 import { chatAt, conversationFor, messagesUpTo } from "../core/conversation.ts";
 import { buildGantt } from "../core/gantt.ts";
@@ -60,6 +61,16 @@ export const demoModel = (seed = 7) => {
 
 if (typeof document !== "undefined") {
   const start = (): void => {
+    initActiveRole();
+    document.addEventListener("change", (event) => {
+      const select = (event.target as Element | null)?.closest<HTMLSelectElement>("[data-role-select]");
+      if (select === null || select === undefined) return;
+      const id = select.value;
+      if (!isRoleId(id)) return;
+      setActiveRole(id);
+      // Экраны модели берут роль при следующем открытии; подпись в шапке обновляем сразу.
+      syncRoleSelect(document);
+    });
     const { graph, story } = demoModel();
     // Орг-модель (UX-2…UX-4) подключается к экранам через порты репозитория.
     mountRouter(graph, story, createDemoOrgRepository(graph).repository);

@@ -1,3 +1,4 @@
+import { renderRoleSelect } from "./active-role.ts";
 import { renderDemoNotice } from "./components.ts";
 import { renderNav } from "./nav.ts";
 import type { Route } from "./router.ts";
@@ -57,6 +58,7 @@ export const renderShell = (input: ShellInput): string => {
     (input.subtitle ? '<p class="page-sub">' + input.subtitle + "</p>" : "") +
     "</div></div>" +
     '<div class="topbar-actions">' +
+      renderRoleSelect() +
     renderDemoNotice(input.demoNote ?? "Демо-данные") +
     '<button class="theme-btn" data-theme-toggle aria-pressed="' + String(dark) + '">' +
     (dark ? "Светлая тема" : "Тёмная тема") +

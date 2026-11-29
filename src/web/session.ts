@@ -1,3 +1,4 @@
+import { getActiveRole } from "./active-role.ts";
 import type { Graph, Incident, RoleId, Session } from "../types.ts";
 import { generateIncidents } from "../core/generator.ts";
 import { moveBackward, moveForwardAs, moveToNodeAs } from "../core/navigation.ts";
@@ -30,7 +31,7 @@ export interface ActionResult {
   readonly message: string;
 }
 
-export const createState = (graph: Graph, seed: number, role: RoleId = "deputy"): WebState => ({
+export const createState = (graph: Graph, seed: number, role: RoleId = getActiveRole()): WebState => ({
   graph,
   session: { step: 0, role, clock: 0, incidents: generateIncidents(graph, mulberry32(seed)), log: [] },
   rand: mulberry32(seed + 1),

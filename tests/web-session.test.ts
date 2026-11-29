@@ -1,3 +1,4 @@
+import { setActiveRole } from "../src/web/active-role.ts";
 import { expect, test } from "bun:test";
 import { applyAction, createState } from "../src/web/session.ts";
 import { buildProcessGraph } from "../src/data/edges.ts";
@@ -7,6 +8,7 @@ const start = () => createState(graph, 7);
 const find = (state: ReturnType<typeof start>, id: string) => state.session.incidents.find((incident) => incident.id === id)!;
 
 test("модель: шаг вперёд двигает заявку, время и пишет SLA в сообщение", () => {
+  setActiveRole("deputy");
   const state = start();
   const before = find(state, "З-005").nodeId;
   const result = applyAction(state, { kind: "forward", ref: "5" });
@@ -27,6 +29,7 @@ test("модель: смена роли, ожидание и сброс", () => 
 });
 
 test("модель: выбор заявки по латинице и отказы переходов", () => {
+  setActiveRole("deputy");
   const selected = applyAction(start(), { kind: "select", ref: "z-9" });
   expect(selected.state.selected).toBe("З-009");
   const notNeighbour = applyAction(selected.state, { kind: "move", ref: "З-009", nodeId: "U20" });
