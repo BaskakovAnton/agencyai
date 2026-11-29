@@ -28,7 +28,8 @@ export const mountInbox = (root: HTMLElement): void => {
     // Действия идут через ядро приёма: показываем состояние из хранилища, а не из файла.
     // Имя appealsData, а не source: source занят меткой источника («сохранённое» или «демонстрационный набор»).
     const appealsData: readonly InboxDataAppeal[] = store === null ? (items ?? []) : toInboxDataAppeals(store.appeals);
-    const visible = filterInbox(appealsData, filter);
+    const filtered = filterInbox(appealsData, filter);
+    const visible = [...filtered].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
     root.innerHTML =
       '<section class="inbox" data-inbox>' +
       renderInboxSummary(visible) +

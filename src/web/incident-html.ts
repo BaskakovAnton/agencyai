@@ -36,12 +36,13 @@ const historyBlock = (view: IncidentView): string =>
   view.steps.length === 0
     ? renderEmptyState("История пуста")
     : '<ul class="step-list">' +
-      view.steps.map((step) =>
-        '<li class="step">' +
+      view.steps.map((step, index) => {
+        const isCurrent = index === view.steps.length - 1 && !step.fromHistory;
+        return '<li class="step' + (isCurrent ? ' current"' : '"') + '>' +
         '<span class="step-mark"></span>' +
         '<span class="step-title">' + esc(step.nodeTitle) + "</span>" +
-        '<span class="step-caption">' + esc(step.caption) + "</span></li>"
-      ).join("") +
+        '<span class="step-caption">' + esc(step.caption) + "</span></li>";
+      }).join("") +
       "</ul>";
 
 const chatBlock = (view: IncidentView, day: string): string =>
