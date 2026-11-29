@@ -14,8 +14,10 @@ import { bindShell, initTheme, renderShell } from "./shell.ts";
 import { mountAppeal } from "./appeal-view.ts";
 import { ensureScreenStyles } from "./styles.ts";
 import { mountTimeline } from "./timeline-view.ts";
+import { mountFeed } from "./feed-view.ts";
+import { mountSettings } from "./settings-view.ts";
 
-export type RouteName = "dashboard" | "incidents" | "incident" | "timeline" | "chat" | "model" | "appeal" | "inbox" | "report";
+export type RouteName = "feed" | "dashboard" | "incidents" | "incident" | "timeline" | "chat" | "model" | "appeal" | "inbox" | "report" | "settings";
 export type ViewMode = "gantt";
 
 export interface Route {
@@ -49,6 +51,8 @@ export const parseRoute = (hash: string): Route => {
   if (path === "report") return { name: "report", incidentId: "", at, view, period };
   if (path === "incidents") return { name: "incidents", incidentId: "", at, view, period };
   if (path === "model") return { name: "model", incidentId: "", at, view, period };
+  if (path === "feed") return { name: "feed", incidentId: "", at, view, period };
+  if (path === "settings") return { name: "settings", incidentId: "", at, view, period };
   return { name: "dashboard", incidentId: "", at, view, period };
 };
 
@@ -71,7 +75,9 @@ export const hrefChat = (incidentId: string, at: string): string =>
   "#chat/" + encodeURIComponent(incidentId) + "?at=" + encodeURIComponent(at);
 
 const pageMeta = (route: Route): { readonly title: string; readonly subtitle: string } => {
-  if (route.name === "dashboard") return { title: "Обзор", subtitle: "Сводка на выбранную дату: KPI, внимание, подразделения и сроки" };
+  if (route.name === "feed") return { title: "Лента", subtitle: "Обращения, требующие внимания" };
+  if (route.name === "settings") return { title: "Настройки", subtitle: "Роль, тема, журнал доступа" };
+  if (route.name === "dashboard") return { title: "Панель", subtitle: "Сводка на выбранную дату: KPI, внимание, подразделения и сроки" };
   if (route.name === "incidents") return { title: "Обращения", subtitle: "Реестр демонстрационных заявок с фильтрами и поиском" };
   if (route.name === "incident") return { title: "Обращение " + (route.incidentId === "" ? "—" : route.incidentId), subtitle: "Контекст заявки, SLA, участники и подтверждение завершения" };
   if (route.name === "timeline") return { title: "Хронология", subtitle: "Git-граф и диаграмма Ганта на выбранную дату" };
@@ -104,6 +110,8 @@ export const mountRouter = (graph: Graph, story: Story, org?: OrgRepository): vo
   else if (route.name === "inbox") mountInbox(view);
   else if (route.name === "report") mountReport(view, org);
   else if (route.name === "incidents") mountIncidents(view, graph, story, route, org);
+  else if (route.name === "feed") mountFeed(view, graph, story);
+  else if (route.name === "settings") mountSettings(view);
     else mountIncident(view, graph, story, route, { org });
   };
   window.addEventListener("hashchange", () => {

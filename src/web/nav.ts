@@ -9,18 +9,14 @@ export interface NavItem {
 
 /** Разделы приложения. Адреса заданы строками, чтобы не плодить циклические импорты. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { id: "dashboard", label: "Обзор", href: "#dashboard" },
-  { id: "incidents", label: "Обращения", href: "#incidents" },
-  { id: "inbox", label: "Входящие", href: "#inbox" },
-  { id: "report", label: "Отчёт", href: "#report" },
-  { id: "timeline", label: "Хронология", href: "#timeline" },
-  { id: "chat", label: "Переписка", href: "#chat/" + encodeURIComponent(HERO_INCIDENT_ID) },
-  { id: "model", label: "Модель процесса", href: "#model" },
-  { id: "appeal", label: "Форма обращения", href: "#appeal" },
+  { id: "feed", label: "Лента", href: "#feed" },
+  { id: "dashboard", label: "Панель", href: "#dashboard" },
+  { id: "inbox", label: "Обращения", href: "#inbox" },
+  { id: "settings", label: "Настройки", href: "#settings" },
 ];
 
 /** Карточка обращения подсвечивает раздел «Обращения». */
-export const activeNav = (route: Route): RouteName => (route.name === "incident" ? "incidents" : route.name);
+export const activeNav = (route: Route): RouteName => (route.name === "incident" ? "inbox" : route.name === "feed" || route.name === "settings" ? route.name : route.name);
 
 export const renderNav = (route: Route): string => {
   const active = activeNav(route);

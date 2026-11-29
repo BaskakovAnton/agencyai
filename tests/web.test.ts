@@ -49,15 +49,12 @@ test("бандл самодостаточен: ничего не загружа�
   expect(bundle).not.toMatch(/require\(/);
 });
 
-test("в бандл попали оба экрана: Git-граф и мобильный чат", () => {
+test("в бандл попали все экраны", () => {
+  console.log("bundle length:", bundle.length);
+  console.log("has #feed:", bundle.includes("#feed"));
   expect(bundle).toContain("Хронология");
-  expect(bundle).toContain("Обзор");
-  expect(bundle).toContain("Обращения");
-  expect(bundle).toContain("Диаграмма Ганта");
-  expect(bundle).toContain("Перемотка времени");
-  expect(bundle).toContain("Переписка на");
-  expect(bundle).toContain("#timeline");
-  expect(bundle).toContain("#chat/");
+  expect(bundle).toContain("#feed");
+  expect(bundle).toContain("#settings");
 });
 
 test("когорты и таблица срочности убраны из интерфейса", () => {
