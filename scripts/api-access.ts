@@ -7,6 +7,7 @@ import { recordAudit, type AuditLog } from "../src/core/audit.ts";
 import { buildTelegramReply } from "../src/core/channels/telegram.ts";
 import { buildVkReply } from "../src/core/channels/vk.ts";
 import { replyMode } from "../src/core/channels/whatsapp.ts";
+import { applyAppealAction, type AppealAction } from "../src/core/appeal-actions.ts";
 import { buildAppealsReport, reportToCsv } from "../src/core/appeals-report.ts";
 import { joinDelivery } from "../src/core/reminder-delivery.ts";
 import { buildReminders } from "../src/core/reminders.ts";
@@ -145,4 +146,31 @@ export const reportResponse = (store: IntakeStore, operator: Operator, url: URL,
     });
   }
   return json(report);
+};
+
+/** Действие в карточке обращения (M1–M3): права проверяет ядро, факт пишется в журнал. */
+export const appealAction = async (
+  request: Request,
+  store: IntakeStore,
+  number: string,
+  operator: Operator,
+  audit: AuditLog,
+): Promise<Response> => {
+  const body = await readJson(request);
+  if (body === null) return json({ error: "Ожидается JSON." }, 400);
+  const action = String(body.action ?? "") as AppealAction;
+  const result = applyAppealAction(store, operator, number, action, {
+    assignee: typeof body.assignee === "string" ? body.assignee : undefined,
+  });
+  if (!result.ok) return json({ error: result.reason }, result.code === "not_found" ? 404 : 403);
+  recordAudit(audit, {
+    at: nowIso(),
+    actorId: operator.id,
+    actorRole: operator.role,
+    action: "status",
+    entity: "appeal",
+    entityId: number,
+    details: result.auditText,
+  });
+  return json({ publicNumber: number, status: result.appeal.status, assignee: result.appeal.assignee, message: result.auditText });
 };

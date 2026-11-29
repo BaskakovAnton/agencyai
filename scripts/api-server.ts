@@ -8,7 +8,7 @@ import { createAuditLog, type AuditLog } from "../src/core/audit.ts";
 import { CHANNEL_TITLES, createIntakeStore, type AppealStatus, type AppealStream, type ChannelId, type IntakeStore } from "../src/core/intake.ts";
 import { createRateLimiter, RATE_LIMITS, type RateLimiter } from "../src/core/guard.ts";
 import { createOutbox, dueItems, markSent, outboxStats, type Outbox } from "../src/core/outbox.ts";
-import { auditResponse, changeStatus, getAppeal, listVisible, operatorOf, reportResponse, sendReply } from "./api-access.ts";
+import { appealAction, auditResponse, changeStatus, getAppeal, listVisible, operatorOf, reportResponse, sendReply } from "./api-access.ts";
 import { dispatchReminders, remindersResponse } from "./api-reminders.ts";
 import { downloadAttachment, scanAttachment, uploadAttachment } from "./api-attachments.ts";
 import { formAppeal, ingest, json } from "./api-handlers.ts";
@@ -41,6 +41,9 @@ export const handleRequest = async (
   }
   if (request.method === "GET" && path.startsWith("/api/attachments/")) {
     return downloadAttachment(decodeURIComponent(path.slice("/api/attachments/".length)));
+  }
+  if (request.method === "POST" && path.endsWith("/action")) {
+    return appealAction(request, store, decodeURIComponent(path.slice("/api/appeals/".length, -"/action".length)), operator, audit);
   }
   if (request.method === "POST" && path.endsWith("/reply")) {
     return sendReply(request, store, outbox, decodeURIComponent(path.slice("/api/appeals/".length, -"/reply".length)), operator, audit);
