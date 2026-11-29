@@ -1,7 +1,7 @@
 import { formatDay, formatStamp } from "../core/timeline.ts";
 import { CHANNEL_TITLES, STATUS_TITLES, STATUS_TONES, type AppealStatus, type AppealStream, type ChannelId } from "../core/intake.ts";
 import { availableActions } from "../core/appeal-actions.ts";
-import type { AppealRecord } from "../core/intake.ts";
+import type { AppealRecord, IntakeStore } from "../core/intake.ts";
 import { can } from "../core/rights.ts";
 import { OPERATORS, operatorById, seesAllAppeals, type Operator } from "../core/access.ts";
 import { renderPrintHeader } from "./report-html.ts";
