@@ -52,6 +52,18 @@ export const mountInbox = (root: HTMLElement): void => {
       const action = actionTarget.dataset.appealAction ?? "";
       const result = applyAppealAction(store, operator, number, action as never, { assignee: operator.id });
       actionMessage = result.ok ? "Готово: " + result.auditText : "Отказ: " + result.reason;
+      if (result.ok) {
+        recordAudit(audit, {
+          at: new Date().toISOString(),
+          actorId: operator.id,
+          actorRole: operator.role,
+          action: "status",
+          entity: "appeal",
+          entityId: number,
+          details: result.auditText,
+        });
+        void saveAuditLog(audit.entries);
+      }
       paint();
       return;
     }
