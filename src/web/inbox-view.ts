@@ -3,13 +3,14 @@ import { createIndexedDbBackend } from "./local-data.ts";
 import { filterInbox, toInboxDataAppeals, toIntakeStore, type InboxDataAppeal, type InboxDataFilter } from "../core/inbox-shape.ts";
 import { applyAppealAction } from "../core/appeal-actions.ts";
 import type { IntakeStore } from "../core/intake.ts";
-import { renderAppealActions, renderInboxFilters, renderInboxList, renderInboxSummary } from "./inbox-html.ts";
+import { renderAppealActions, renderInboxFilters, renderInboxList, renderInboxSearch, renderInboxSummary } from "./inbox-html.ts";
 import { resolveInboxSource, SOURCE_TITLES, type InboxSource } from "./inbox-source.ts";
 
 /** Экран «Входящие»: данные грузятся файлом, видимость и права зависят от оператора. */
 export const mountInbox = (root: HTMLElement): void => {
   let operator: Operator = OPERATORS[2] as Operator;
   let filter: InboxDataFilter = {};
+  let searchQuery = "";
   let items: readonly InboxDataAppeal[] | null = null;
   let store: IntakeStore | null = null;
   let actionMessage = "";
@@ -30,11 +31,16 @@ export const mountInbox = (root: HTMLElement): void => {
     const appealsData: readonly InboxDataAppeal[] = store === null ? (items ?? []) : toInboxDataAppeals(store.appeals);
     const filtered = filterInbox(appealsData, filter);
     const visible = [...filtered].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+    const searched = searchQuery === "" ? visible : visible.filter(item =>
+        item.publicNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.subject.toLowerCase().includes(searchQuery.toLowerCase())
+      );
     root.innerHTML =
       '<section class="inbox" data-inbox>' +
-      renderInboxSummary(visible) +
+      renderInboxSummary(searched) +
+      renderInboxSearch(searchQuery) +
       renderInboxFilters(filter) +
-      renderInboxList(visible, operator, store) +
+      renderInboxList(searched, operator, store) +
       (actionMessage === "" ? "" : '<p class="inbox-action-message" data-inbox-action-message>' + actionMessage + "</p>") +
       '<p class="muted" data-inbox-source>' + SOURCE_TITLES[source] + "</p>" +
       '<p class="muted inbox-note">Прототип: записи демонстрационные, права — из <code>src/core/access.ts</code>. ' +
@@ -48,6 +54,12 @@ export const mountInbox = (root: HTMLElement): void => {
       const action = actionTarget.dataset.appealAction ?? "";
       const result = applyAppealAction(store, operator, number, action as never, { assignee: operator.id });
       actionMessage = result.ok ? "Готово: " + result.auditText : "Отказ: " + result.reason;
+      paint();
+      return;
+    }
+    const searchInput = (event.target as Element | null)?.closest<HTMLInputElement>("[data-inbox-search]");
+    if (searchInput) {
+      searchQuery = searchInput.value;
       paint();
       return;
     }

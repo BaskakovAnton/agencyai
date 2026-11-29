@@ -35,6 +35,9 @@ export const renderInboxSummary = (items: readonly InboxDataAppeal[]): string =>
   );
 };
 
+export const renderInboxSearch = (query: string): string =>
+  '<div class="inbox-search"><input type="search" data-inbox-search placeholder="Поиск по номеру или теме" value="' + query + '" /></div>';
+
 export const renderInboxFilters = (filter: InboxDataFilter): string => {
   const row = (group: "channel" | "stream" | "status", allLabel: string, values: readonly { value: string; label: string }[]): string =>
     '<div class="inbox-filter-row" role="group" aria-label="' + allLabel + '">' +
