@@ -3,7 +3,6 @@ import { applyAppealAction, availableActions } from "../src/core/appeal-actions.
 import { OPERATORS, operatorById, type Operator } from "../src/core/access.ts";
 import { createIntakeStore, receiveMessage, type IntakeStore } from "../src/core/intake.ts";
 
-const at = "2026-01-10T12:00:00.000Z";
 const assistant = operatorById("assistant-1") as Operator;
 const other = operatorById("assistant-2") as Operator;
 const supervisor = operatorById("supervisor") as Operator;
@@ -43,7 +42,7 @@ test("чужое обращение помощнику недоступно, п�
   const actions = availableActions(assistant, foreign.store.appeals[0]!);
   expect(actions.every((item) => !item.allowed)).toBe(true);
   expect(actions[0]?.reason).toContain("не назначено");
-  const result = applyAppealAction(foreign.store, assistant, foreign.number, "take_to_work", {}, at);
+  const result = applyAppealAction(foreign.store, assistant, foreign.number, "take_to_work", {});
   expect(result.ok).toBe(false);
   if (!result.ok) expect(result.reason).toContain("не назначено");
   expect(titles(other, foreign.store, foreign.number)).toContain("take_to_work");
@@ -51,25 +50,25 @@ test("чужое обращение помощнику недоступно, п�
 
 test("взятие в работу назначает исполнителя и меняет статус", () => {
   const { store, number } = withAppeal("");
-  const result = applyAppealAction(store, supervisor, number, "take_to_work", { assignee: "assistant-1" }, at);
+  const result = applyAppealAction(store, supervisor, number, "take_to_work", { assignee: "assistant-1" });
   expect(result.ok).toBe(true);
   if (result.ok) {
     expect(result.appeal.status).toBe("in_progress");
     expect(result.appeal.assignee).toBe("assistant-1");
     expect(result.auditText).toContain("в работе");
   }
-  expect(applyAppealAction(store, supervisor, "ОБ-9999", "take_to_work", {}, at).ok).toBe(false);
+  expect(applyAppealAction(store, supervisor, "ОБ-9999", "take_to_work", {}).ok).toBe(false);
 });
 
 test("движение по статусам: отвечено, затем закрытие только с правом закрывать", () => {
   const { store, number } = withAppeal("assistant-1", "in_progress");
-  const byAssistant = applyAppealAction(store, assistant, number, "move_forward", {}, at);
+  const byAssistant = applyAppealAction(store, assistant, number, "move_forward", {});
   expect(byAssistant.ok).toBe(true);
   if (byAssistant.ok) expect(byAssistant.appeal.status).toBe("answered");
-  const close = applyAppealAction(store, assistant, number, "move_forward", {}, at);
+  const close = applyAppealAction(store, assistant, number, "move_forward", {});
   expect(close.ok).toBe(false);
   if (!close.ok) expect(close.reason).toContain("закры");
-  const byDeputy = applyAppealAction(store, supervisor, number, "approve_completion", {}, at);
+  const byDeputy = applyAppealAction(store, supervisor, number, "approve_completion", {});
   expect(byDeputy.ok).toBe(true);
   if (byDeputy.ok) expect(byDeputy.appeal.status).toBe("closed");
   const again = availableActions(supervisor, store.appeals[0]!);
@@ -78,12 +77,12 @@ test("движение по статусам: отвечено, затем за�
 
 test("назначение исполнителя доступно только с правом назначать и только известному оператору", () => {
   const { store, number } = withAppeal("");
-  const denied = applyAppealAction(store, assistant, number, "assign_to", { assignee: "assistant-2" }, at);
+  const denied = applyAppealAction(store, assistant, number, "assign_to", { assignee: "assistant-2" });
   expect(denied.ok).toBe(false);
-  const unknown = applyAppealAction(store, supervisor, number, "assign_to", { assignee: "нет-такого" }, at);
+  const unknown = applyAppealAction(store, supervisor, number, "assign_to", { assignee: "нет-такого" });
   expect(unknown.ok).toBe(false);
   if (!unknown.ok) expect(unknown.reason).toContain("не найден");
-  const ok = applyAppealAction(store, supervisor, number, "assign_to", { assignee: "assistant-2" }, at);
+  const ok = applyAppealAction(store, supervisor, number, "assign_to", { assignee: "assistant-2" });
   expect(ok.ok).toBe(true);
   if (ok.ok) expect(ok.appeal.assignee).toBe("assistant-2");
   expect(OPERATORS.length).toBe(3);
