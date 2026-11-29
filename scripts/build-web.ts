@@ -56,6 +56,7 @@ export const buildWeb = async (options: BuildOptions): Promise<readonly string[]
     ["src/web/manifest.webmanifest", "manifest.webmanifest"],
     ["src/web/appeal.css", "appeal.css"],
     ["src/web/appeals.css", "appeals.css"],
+    ["src/web/feed.css", "feed.css"],
     ["src/web/print.css", "print.css"],
   ];
   // Данные демонстрационного набора отдельным файлом: лежат рядом со страницей и грузятся по требованию.
