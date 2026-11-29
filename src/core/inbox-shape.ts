@@ -3,7 +3,7 @@
  * Данные уезжают в JSON (inbox.json), а эти функции остаются в бандле — они маленькие.
  */
 import type { ReportAppeal } from "./appeals-report.ts";
-import type { AppealStatus, AppealStream, ChannelId } from "./intake.ts";
+import { createIntakeStore, type AppealRecord, type AppealStatus, type AppealStream, type ChannelId, type IntakeStore } from "./intake.ts";
 
 export interface InboxDataAppeal {
   readonly publicNumber: string;
@@ -112,3 +112,28 @@ export const inboxCounts = (items: readonly InboxDataAppeal[]): InboxCounts => {
 };
 
 export const INBOX_DATA_FILE = "inbox.json";
+
+/** Демонстрационный набор в форме хранилища приёма: действия карточки идут через то же ядро. */
+export const toIntakeStore = (items: readonly InboxDataAppeal[]): IntakeStore => {
+  const store = createIntakeStore();
+  store.appeals.push(
+    ...items.map(
+      (item, index): AppealRecord => ({
+        id: "demo-" + (index + 1),
+        publicNumber: item.publicNumber,
+        stream: item.stream,
+        channel: item.channel,
+        status: item.status,
+        citizenName: item.citizen,
+        contact: "",
+        subject: item.subject,
+        createdAt: item.receivedAt,
+        dueAt: item.dueAt,
+        identifiedBy: "",
+        assignee: item.assignee,
+        messages: [],
+      }),
+    ),
+  );
+  return store;
+};

@@ -1,5 +1,7 @@
 import { formatDay, formatStamp } from "../core/timeline.ts";
 import { CHANNEL_TITLES, STATUS_TITLES, STATUS_TONES, type AppealStatus, type AppealStream, type ChannelId } from "../core/intake.ts";
+import { availableActions } from "../core/appeal-actions.ts";
+import type { AppealRecord } from "../core/intake.ts";
 import { can } from "../core/rights.ts";
 import { OPERATORS, operatorById, seesAllAppeals, type Operator } from "../core/access.ts";
 import { renderPrintHeader } from "./report-html.ts";
@@ -49,7 +51,7 @@ export const renderInboxFilters = (filter: InboxDataFilter): string => {
   );
 };
 
-export const renderInboxList = (items: readonly InboxDataAppeal[]): string => {
+export const renderInboxList = (items: readonly InboxDataAppeal[], operator?: Operator, store?: IntakeStore | null): string => {
   if (items.length === 0) return renderEmptyState("Ничего не найдено по выбранным фильтрам", " data-inbox-list", "⌕");
   const rows = items
     .map((item) => {
@@ -65,6 +67,12 @@ export const renderInboxList = (items: readonly InboxDataAppeal[]): string => {
         '<span class="inbox-meta">' + formatDay(item.receivedAt.slice(0, 10)) + due + "</span></div>" +
         '<div class="inbox-subject">' + esc(item.subject) + "</div>" +
         '<div class="inbox-meta">' + esc(item.citizen) + " · исполнитель: " + esc(who) + "</div>" +
+        (operator === undefined || store === undefined || store === null
+          ? ""
+          : (() => {
+              const record = store.appeals.find((entry) => entry.publicNumber === item.publicNumber);
+              return record === undefined ? "" : renderAppealActions(operator, record);
+            })()) +
         "</article>"
       );
     })
@@ -107,4 +115,25 @@ export const renderInboxAudit = (operator: Operator, entries: readonly AuditEntr
           entry.action + (entry.entityId === "" ? "" : " · " + entry.entityId) + "</li>",
       ).join("");
   return '<section class="inbox-audit" data-inbox-audit><h2 class="inbox-audit-title">Журнал доступа</h2><ol>' + rows + "</ol></section>";
+};
+
+/** Действия карточки: доступные — кнопками, недоступные — причиной словами (R-U2). */
+export const renderAppealActions = (operator: Operator, appeal: AppealRecord): string => {
+  const actions = availableActions(operator, appeal);
+  const allowed = actions.filter((item) => item.allowed);
+  if (allowed.length === 0) {
+    const reason = actions[0]?.reason ?? "Действий нет.";
+    return '<div class="appeal-actions-row" data-appeal-actions="' + esc(appeal.publicNumber) + '"><span class="inbox-meta">' + esc(reason) + "</span></div>";
+  }
+  return (
+    '<div class="appeal-actions-row" data-appeal-actions="' + esc(appeal.publicNumber) + '">' +
+    allowed
+      .map(
+        (item) =>
+          '<button class="button appeal-action" data-appeal-action="' + item.action + '" data-appeal-number="' +
+          esc(appeal.publicNumber) + '">' + item.title + "</button>",
+      )
+      .join("") +
+    "</div>"
+  );
 };

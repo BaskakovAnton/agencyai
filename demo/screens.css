@@ -172,3 +172,7 @@
 .ring-legend-count { font-weight: 700; font-variant-numeric: tabular-nums; }
 .ring-legend-share { color: var(--color-text-muted); font-variant-numeric: tabular-nums; min-width: 36px; text-align: right; }
 @media (max-width: 700px) { .sla-control { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+
+.appeal-actions-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.appeal-action { padding: 4px 10px; font-size: 12px; }
+.inbox-action-message { color: var(--color-text); font-size: 13px; }
