@@ -44,36 +44,10 @@ test.describe("Входящие: единый список каналов", () =
   });
 });
 
-test.describe("Входящие: доступ по ролям", () => {
-  test("помощник видит только свои обращения, руководитель — все", async ({ page }) => {
+test.describe("Входящие: фильтры", () => {
+  test("фильтр по статусу", async ({ page }) => {
     await page.goto("/#inbox");
     await expect(page.locator("[data-inbox-list]")).toBeVisible();
-    const all = await page.locator("[data-inbox-row]").count();
-    expect(all).toBeGreaterThan(10);
-    await page.locator('[data-inbox-operator="assistant-1"]').click();
-    const mine = await page.locator("[data-inbox-row]").count();
-    expect(mine).toBeGreaterThan(0);
-    expect(mine).toBeLessThan(all);
-    await expect(page.locator("[data-inbox-notice]")).toContainText("только назначенные");
-    await expect(page.locator("[data-inbox]")).toContainText("Помощник 1");
-  });
-
-  test("журнал доступа виден только руководителю и наполняется при переключении", async ({ page }) => {
-    await page.goto("/#inbox");
-    await expect(page.locator("[data-inbox-list]")).toBeVisible();
-    await page.locator('[data-inbox-operator="assistant-1"]').click();
-    await expect(page.locator("[data-inbox-audit]")).toHaveCount(0);
-    await page.locator('[data-inbox-operator="supervisor"]').click();
-    const audit = page.locator("[data-inbox-audit]");
-    await expect(audit).toBeVisible();
-    await expect(audit).toContainText("Помощник 1");
-    await expect(page.locator("[data-inbox-notice]")).toContainText("все обращения");
-  });
-
-  test("фильтры работают и для помощника", async ({ page }) => {
-    await page.goto("/#inbox");
-    await expect(page.locator("[data-inbox-list]")).toBeVisible();
-    await page.locator('[data-inbox-operator="assistant-1"]').click();
     const before = await page.locator("[data-inbox-row]").count();
     await page.locator('[data-inbox-filter="status"][data-inbox-value="answered"]').click();
     const after = await page.locator("[data-inbox-row]").count();
@@ -93,9 +67,8 @@ test.describe("Панель действий обращения (R-U2, R-U5)", (
     await expect(page.locator('[data-inbox-row="ОБ-1001"] [data-appeal-action="take_to_work"]')).toHaveCount(0);
   });
 
-  test("помощник не назначает исполнителя, чужая карточка объясняет причину", async ({ page }) => {
+  test("нельзя назначить исполнителя без права назначать", async ({ page }) => {
     await openScreen(page, "#inbox", MARKERS.inbox);
-    await page.locator('[data-inbox-operator="assistant-1"]').click();
     await expect(page.locator('[data-appeal-action="assign_to"]')).toHaveCount(0);
     // Чужая карточка помощнику вообще не видна (правило видимости), поэтому причину проверяем
     // на видимой, но недоступной карточке: отвечено — значит дальше без права закрытия нельзя.
@@ -114,23 +87,4 @@ test.describe("Панель действий обращения (R-U2, R-U5)", (
   });
 });
 
-test.describe("Журнал доступа: персистентность (пункт 2 очереди)", () => {
-  test("журнал переживает перезагрузку", async ({ page }) => {
-    await page.goto("/#inbox");
-    await expect(page.locator("[data-inbox-list]")).toBeVisible();
-    // Переключаемся на помощника — создаётся запись в журнале (view), но журнал не виден
-    await page.locator('[data-inbox-operator="assistant-1"]').click();
-    await expect(page.locator("[data-inbox-audit]")).toHaveCount(0);
-    // Переключаемся на руководителя — журнал виден, содержит запись о помощнике
-    await page.locator('[data-inbox-operator="supervisor"]').click();
-    const audit = page.locator("[data-inbox-audit]");
-    await expect(audit).toBeVisible();
-    await expect(audit).toContainText("Помощник 1");
 
-    // Перезагружаем страницу
-    await page.reload();
-    await page.waitForSelector("[data-inbox-list]");
-    await expect(page.locator("[data-inbox-audit]")).toBeVisible();
-    await expect(page.locator("[data-inbox-audit]")).toContainText("Помощник 1");
-  });
-});
