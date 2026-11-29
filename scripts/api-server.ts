@@ -7,6 +7,8 @@
 import { createAuditLog, type AuditLog } from "../src/core/audit.ts";
 import { CHANNEL_TITLES, createIntakeStore, type AppealStatus, type AppealStream, type ChannelId, type IntakeStore } from "../src/core/intake.ts";
 import { createRateLimiter, RATE_LIMITS, type RateLimiter } from "../src/core/guard.ts";
+import { toIntakeStore } from "../src/core/inbox-shape.ts";
+import { INBOX_APPEALS } from "../src/data/inbox-demo.ts";
 import { createOutbox, dueItems, markSent, outboxStats, type Outbox } from "../src/core/outbox.ts";
 import { appealAction, auditResponse, changeStatus, getAppeal, listVisible, operatorOf, reportResponse, sendReply } from "./api-access.ts";
 import { dispatchReminders, remindersResponse } from "./api-reminders.ts";
@@ -77,7 +79,8 @@ export const handleRequest = async (
 };
 
 if (import.meta.main) {
-  const store = createIntakeStore();
+  // Тот же набор, что у экранов: данные API и интерфейса не расходятся (пункт 4 промта).
+  const store = toIntakeStore(INBOX_APPEALS);
   const outbox = createOutbox();
   const audit = createAuditLog();
   const limiter = createRateLimiter(RATE_LIMITS.form.windowMs, RATE_LIMITS.form.limit);
