@@ -79,8 +79,10 @@
 /* Мобильная адаптация */
 @media (max-width: 768px) {
   .feed {
-    width: 100%;
-    margin: -18px -14px;
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-top: -18px;
+    margin-bottom: 0;
     padding: 14px 14px;
     min-height: auto;
   }
