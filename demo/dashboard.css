@@ -1,0 +1,51 @@
+/* Панель управления: KPI, статусы, каналы, просроченные */
+.dashboard { max-width: 900px; padding: 0; }
+.dash-header { margin-bottom: 16px; }
+.dash-period { font-size: 16px; font-weight: 600; margin: 0; }
+.dash-total { font-size: 13px; color: var(--color-text-muted); }
+
+.dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.dash-kpi {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+}
+.dash-kpi span { display: block; font-size: 13px; font-weight: 400; color: var(--color-text-muted); margin-top: 4px; }
+.dash-kpi--bad { border-color: #dc2626; color: #b91c1c; }
+.dash-kpi--done { border-color: #16a34a; color: #15803d; }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.dash-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 12px; }
+.dash-card h3 { font-size: 13px; margin: 0 0 8px; color: var(--color-text-muted); font-weight: 600; }
+
+.dash-bar { display: flex; height: 24px; border-radius: 6px; overflow: hidden; font-size: 11px; color: #fff; }
+.dash-bar span { display: flex; align-items: center; justify-content: center; min-width: 20px; }
+
+.dash-channels { display: flex; flex-wrap: wrap; gap: 6px; }
+.dash-channel-chip { font-size: 12px; padding: 3px 8px; background: var(--color-surface-muted); border: 1px solid var(--color-border); border-radius: 999px; }
+
+.dash-overdue { margin-bottom: 16px; }
+.dash-overdue h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+.dash-overdue-item {
+  display: block;
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+.dash-overdue-item:last-child { border-bottom: none; }
+.dash-overdue-item b { margin-right: 6px; }
+.dash-overdue-days { float: right; color: var(--color-danger-text, #b91c1c); font-weight: 600; }
+
+.dash-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.dash-actions .button { font-size: 13px; padding: 6px 14px; }
+
+@media (max-width: 768px) {
+  .dash-kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .dash-kpi { font-size: 24px; padding: 12px; }
+  .dash-grid { grid-template-columns: 1fr; }
+}
