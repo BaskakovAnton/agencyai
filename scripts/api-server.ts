@@ -85,6 +85,28 @@ if (import.meta.main) {
   const audit = createAuditLog();
   const limiter = createRateLimiter(RATE_LIMITS.form.windowMs, RATE_LIMITS.form.limit);
   const port = Number(process.env.PORT ?? 4400);
+
+  // Планировщик напоминаний: раз в 5 минут проверяет сроки и отправляет напоминания/эскалации.
+  // Источник истины о рассылке — журнал доступа (действие notify, ключ kind:номер:день).
+  // Планировщик не меняет ядро — использует ту же логику, что POST /api/reminders/dispatch.
+  const REMINDER_INTERVAL_MS = 5 * 60 * 1000;
+  const scheduleReminders = (): void => {
+    try {
+      const now = new Date().toISOString();
+      dispatchReminders(store, { id: "system", name: "Система", role: "system" }, new URL("http://local/api/reminders/dispatch?now=" + now), audit, outbox);
+    } catch {
+      // Планировщик не должен ронять сервер.
+    }
+  };
+  const interval = setInterval(scheduleReminders, REMINDER_INTERVAL_MS);
+  // Первый прогон — сразу после старта.
+  setTimeout(scheduleReminders, 1000);
+
   Bun.serve({ port, fetch: (request: Request) => handleRequest(request, store, outbox, audit, limiter) });
   console.log("приём обращений: http://127.0.0.1:" + port + "/api/appeals");
+  console.log("планировщик напоминаний: каждые " + (REMINDER_INTERVAL_MS / 1000 / 60) + " мин");
+
+  // Очистка при завершении (только для Bun — процесс всё равно умирает).
+  process.on("SIGINT", () => { clearInterval(interval); process.exit(0); });
+  process.on("SIGTERM", () => { clearInterval(interval); process.exit(0); });
 }
