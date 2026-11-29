@@ -1,46 +1,44 @@
+/**
+ * Панель управления: сводка по обращениям, счётчики, просроченные, выгрузка CSV.
+ */
 import type { Story } from "../core/story.ts";
 import type { OrgRepository } from "../core/org/repository.ts";
 import type { Graph } from "../types.ts";
-import { renderDashboard } from "./dashboard-html.ts";
-import { buildOverview } from "./overview.ts";
-import { isHistoricalDay } from "./historical.ts";
-import { nearestDay as nearestDayOf, renderOutsideWindow, resolveDay } from "./day-window.ts";
-import { hrefDashboard, type Route } from "./router.ts";
+import { buildAppealsReport, reportToCsv, type ReportAppeal } from "../core/appeals-report.ts";
+import { toReportAppeals } from "../core/inbox-shape.ts";
+import { INBOX_APPEALS } from "../data/inbox-demo.ts";
+import { esc } from "./components.ts";
+import { hrefIncident } from "./router.ts";
 
-/** Экран «Обзор»: сводка на выбранную дату, дата синхронизирована с адресом. */
-export const mountDashboard = (
-  root: HTMLElement,
-  graph: Graph,
-  story: Story,
-  route: Route,
-  org?: OrgRepository,
-): void => {
-  const days = story.days;
-  const period = route.period;
-  const resolved = resolveDay(route.at, days);
-  if (resolved.availability === "outside") {
-    // Дата вне окна модели: единое состояние вместо данных на несуществующую дату.
-    root.innerHTML = renderOutsideWindow(route.at, days, hrefDashboard(nearestDayOf(route.at, days), period));
-    return;
-  }
-  const day = resolved.day;
-  root.innerHTML = renderDashboard({
-    overview: buildOverview(graph, story.incidents, day, org, period),
-    days,
-    day,
-    historical: isHistoricalDay(day, days),
-  });
-  root.addEventListener("click", (event) => {
-    const button = (event.target as Element | null)?.closest<HTMLElement>("[data-period]");
-    if (!button) return;
-    const value = Number(button.dataset.period ?? "7");
-    const next = value === 30 ? 30 : 7;
-    location.hash = hrefDashboard(day, next).replace(/^#/, "#");
-  });
-  root.addEventListener("change", (event) => {
-    const target = event.target as HTMLElement | null;
-    if (target?.matches("[data-day-select]")) {
-      location.hash = "#dashboard?at=" + encodeURIComponent((target as HTMLSelectElement).value);
-    }
-  });
+/** Панель управления: 4 счётчика, список просроченных, кнопка CSV. */
+export const mountDashboard = (root: HTMLElement, graph: Graph, story: Story, route: import("./router.ts").Route, org?: OrgRepository): void => {
+  const report = buildAppealsReport(toReportAppeals(INBOX_APPEALS), { from: "2025-12-20", to: "2026-01-31" }, "2026-01-31T12:00:00.000Z");
+  const total = report.total;
+  const active = report.rows.filter((r) => r.appeal.status !== "closed" && r.appeal.status !== "spam").length;
+  const overdue = report.deadlines.overdue;
+  const closed = report.rows.filter((r) => r.appeal.status === "closed").length;
+
+  const overdueList = report.overdueList.slice(0, 10).map((item) =>
+    '<div class="dashboard-overdue-row">' +
+    '<a href="' + hrefIncident(item.appeal.publicNumber, '2026-01-31') + '">' + esc(item.appeal.publicNumber) + '</a>' +
+    '<span>' + esc(item.appeal.subject.slice(0, 50)) + '</span>' +
+    '<span class="dashboard-overdue-days">просрочено ' + Math.max(1, Math.round((Date.parse('2026-01-31T12:00:00.000Z') - Date.parse(item.appeal.dueAt)) / 86400000)) + ' дн.</span>' +
+    '</div>'
+  ).join('');
+
+  const csvBlob = new Blob([reportToCsv(report)], { type: "text/csv;charset=utf-8" });
+  const csvUrl = URL.createObjectURL(csvBlob);
+
+  root.innerHTML =
+    '<section class="dashboard" data-dashboard>' +
+    '<h1 class="page-title">Панель управления</h1>' +
+    '<div class="dashboard-kpi-grid">' +
+    '<div class="dashboard-kpi"><b>' + total + '</b><span>Всего</span></div>' +
+    '<div class="dashboard-kpi"><b>' + active + '</b><span>В работе</span></div>' +
+    '<div class="dashboard-kpi dashboard-kpi-danger"><b>' + overdue + '</b><span>Просрочено</span></div>' +
+    '<div class="dashboard-kpi"><b>' + closed + '</b><span>Закрыто</span></div>' +
+    '</div>' +
+    (overdueList === '' ? '' : '<div class="dashboard-block"><h2>Просроченные</h2><div class="dashboard-overdue-list">' + overdueList + '</div></div>') +
+    '<div class="dashboard-block"><a class="button" href="' + csvUrl + '" download="appeals-report.csv">Скачать CSV</a></div>' +
+    '</section>';
 };
