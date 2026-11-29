@@ -39,6 +39,7 @@
   --topbar-bg: rgba(255, 255, 255, .94);
   --radius: 13px;
   --radius-sm: 9px;
+  --radius-lg: 13px;
   --radius-pill: 20px;
   --shadow: 0 1px 2px rgba(16, 24, 40, .035), 0 8px 24px rgba(16, 24, 40, .035);
   --focus-ring: 0 0 0 3px rgba(37, 99, 235, .22);
