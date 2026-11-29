@@ -1,0 +1,30 @@
+/* Настройки — полная ширина */
+.settings {
+  width: calc(100% + 68px);
+  margin: -29px -34px;
+  padding: 24px 34px;
+  box-sizing: border-box;
+  min-height: calc(100vh - 76px);
+}
+.settings-title { font-size: 18px; margin: 0 0 16px; }
+.settings-block {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.settings-block h2 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+.settings-block .button { font-size: 13px; }
+.settings-block .muted { font-size: 12px; margin: 4px 0 0; }
+
+/* Мобилка */
+@media (max-width: 768px) {
+  .settings {
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-top: -18px;
+    padding: 14px;
+    min-height: auto;
+  }
+}

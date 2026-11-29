@@ -10,6 +10,7 @@ export const SCREEN_STYLES: Readonly<Partial<Record<RouteName, readonly string[]
   inbox: ["appeals.css"],
   report: ["appeals.css"],
   feed: ["feed.css"],
+  settings: ["settings.css"],
   dashboard: ["dashboard.css"],
   incident: ["history.css"],
 };

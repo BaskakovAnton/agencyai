@@ -10,7 +10,7 @@ export const mountSettings = (root: HTMLElement): void => {
     const role = getActiveRole();
     root.innerHTML =
       '<section class="settings" data-settings>' +
-      '<h1 class="page-title">Настройки</h1>' +
+      '' +
       '<div class="settings-block"><h2>Роль</h2>' +
       '<div class="settings-role">' + renderRoleSelect() + '</div>' +
       '<p class="muted">' + rightsSummary(role) + '</p></div>' +
