@@ -23,3 +23,11 @@ export const NARROW_WIDTHS: readonly number[] = [360, 390, 430];
 
 export const horizontalOverflow = (page: Page): Promise<number> =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Роутер ждёт стили экрана: вид наполняется не мгновенно после перехода. */
+export const waitForView = async (page: Page): Promise<void> => {
+  await page.waitForFunction(() => {
+    const view = document.querySelector("#view");
+    return view !== null && view.children.length > 0;
+  });
+};

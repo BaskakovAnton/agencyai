@@ -12,6 +12,7 @@ import { mountIncidents } from "./incidents-view.ts";
 import { mountModel } from "./model-view.ts";
 import { bindShell, initTheme, renderShell } from "./shell.ts";
 import { mountAppeal } from "./appeal-view.ts";
+import { ensureScreenStyles } from "./styles.ts";
 import { mountTimeline } from "./timeline-view.ts";
 
 export type RouteName = "dashboard" | "incidents" | "incident" | "timeline" | "chat" | "model" | "appeal" | "inbox" | "report";
@@ -86,8 +87,10 @@ export const mountRouter = (graph: Graph, story: Story, org?: OrgRepository): vo
   const shell = document.querySelector("#shell");
   if (!shell) return;
   initTheme();
-  const apply = (): void => {
+  const apply = async (): Promise<void> => {
     const route = parseRoute(location.hash);
+    // Стили экрана подключаются и загружаются до отрисовки: иначе первый кадр без оформления.
+    await ensureScreenStyles(route.name);
     const meta = pageMeta(route);
     shell.innerHTML = renderShell({ route, title: meta.title, subtitle: meta.subtitle, content: "" });
     bindShell(shell);
@@ -103,8 +106,10 @@ export const mountRouter = (graph: Graph, story: Story, org?: OrgRepository): vo
   else if (route.name === "incidents") mountIncidents(view, graph, story, route, org);
     else mountIncident(view, graph, story, route, { org });
   };
-  window.addEventListener("hashchange", apply);
-  apply();
+  window.addEventListener("hashchange", () => {
+    void apply();
+  });
+  void apply();
 };
 
 export { HERO_INCIDENT_ID };

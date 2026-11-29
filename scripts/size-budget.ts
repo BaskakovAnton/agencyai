@@ -17,7 +17,7 @@ export const LIMITS = {
 export const WARNING_RATIO = 0.9;
 
 /** Файлы, которые нужны для первого экрана: стили для печати в него не входят. */
-export const FIRST_LOAD_CSS = ["tokens.css", "components.css", "shell.css", "screens.css", "style.css", "operations.css", "matrix.css", "mobile.css", "appeal.css"];
+export const FIRST_LOAD_CSS = ["tokens.css", "components.css", "shell.css", "screens.css", "style.css", "operations.css", "matrix.css", "mobile.css"];
 
 export interface BudgetInput {
   readonly appGzip: number;

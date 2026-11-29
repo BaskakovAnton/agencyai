@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { waitForView } from "./helpers.ts";
 
 const axeSource = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
 const routes = [
@@ -37,6 +38,7 @@ const states = [
 test.describe("Клавиатура и подписи", () => {
   test("ползунок времени подписан и озвучивает значение", async ({ page }) => {
     await page.goto("/#timeline?at=2026-01-02&view=gantt");
+    await waitForView(page);
     const slider = page.locator('input[type="range"]');
     // Доступное имя даёт связанный label[for], значение озвучивается через aria-valuetext.
     const named = await slider.evaluate((el) => {
@@ -50,6 +52,7 @@ test.describe("Клавиатура и подписи", () => {
 
   test("строка диаграммы доступна с клавиатуры и открывает переписку", async ({ page }) => {
     await page.goto("/#timeline?at=2026-01-02&view=gantt");
+    await waitForView(page);
     const row = page.locator("[data-row]").first();
     await expect(row).toHaveAttribute("role", "button");
     await expect(row).toHaveAttribute("tabindex", "0");
@@ -60,6 +63,7 @@ test.describe("Клавиатура и подписи", () => {
 
   test("прокручиваемые области канваса и чипов подписаны", async ({ page }) => {
     await page.goto("/#timeline?at=2026-01-02&view=gantt");
+    await waitForView(page);
     await expect(page.locator("[data-canvas]")).toHaveAttribute("aria-label");
     await expect(page.locator("[data-canvas]")).toHaveAttribute("tabindex", "0");
     await expect(page.locator("[data-chips]")).toHaveAttribute("aria-label");
@@ -69,6 +73,7 @@ test.describe("Клавиатура и подписи", () => {
   test("на каждом экране один h1 и нет пропуска уровней", async ({ page }) => {
     for (const hash of routes) {
       await page.goto("/" + hash);
+    await waitForView(page);
       await page.waitForTimeout(300);
       const levels = await page.evaluate(() =>
         Array.from(document.querySelectorAll("#view h1, #view h2, #view h3, #view h4")).map((el) => Number(el.tagName.slice(1))),
@@ -85,6 +90,7 @@ for (const width of [390, 1440]) {
     for (const hash of routes) {
       test("axe: " + hash, async ({ page }) => {
         await page.goto("/" + hash);
+    await waitForView(page);
         await page.waitForTimeout(700);
         const blocking = await blockingViolations(page);
         expect(blocking, JSON.stringify(blocking)).toEqual([]);
@@ -99,6 +105,7 @@ for (const width of [390, 1440]) {
     for (const state of states) {
       test("axe: " + state.name, async ({ page }) => {
         await page.goto("/" + state.hash);
+    await waitForView(page);
         await page.waitForTimeout(700);
         const blocking = await blockingViolations(page);
         expect(blocking, JSON.stringify(blocking)).toEqual([]);
@@ -107,6 +114,7 @@ for (const width of [390, 1440]) {
     test("axe: светлая тема", async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem("agencyai-theme", "light"));
       await page.goto("/#dashboard?at=2026-01-02");
+    await waitForView(page);
       await page.waitForTimeout(700);
       const blocking = await blockingViolations(page);
       expect(blocking, JSON.stringify(blocking)).toEqual([]);
@@ -120,6 +128,7 @@ for (const hash of ["#dashboard?at=2026-01-02", "#incidents?at=2026-01-02", "#in
     test("axe: " + hash, async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem("agencyai-theme", "light"));
       await page.goto("/" + hash);
+    await waitForView(page);
       await page.waitForTimeout(700);
       const blocking = await blockingViolations(page);
       expect(blocking, JSON.stringify(blocking)).toEqual([]);
