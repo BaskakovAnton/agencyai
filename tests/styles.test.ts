@@ -4,7 +4,7 @@ import { SCREEN_STYLES, ensureScreenStyles, loadedScreenStyles, resetScreenStyle
 test("стили экранов: карта знает только нужные маршруты", () => {
   expect(stylesForRoute("inbox")).toEqual(["appeals.css"]);
   expect(stylesForRoute("report")).toEqual(["appeals.css"]);
-  expect(stylesForRoute("appeal")).toEqual(["appeal.css"]);
+  expect(stylesForRoute("appeal")).toEqual(["feed.css"]);
   for (const route of ["dashboard", "timeline", "model", "incidents", "incident", "chat"] as const) {
     expect(stylesForRoute(route)).toEqual([]);
   }

@@ -9,6 +9,7 @@ export const SCREEN_STYLES: Readonly<Partial<Record<RouteName, readonly string[]
   appeal: ["appeal.css"],
   inbox: ["appeals.css"],
   report: ["appeals.css"],
+  feed: ["feed.css"],
 };
 
 export const stylesForRoute = (route: RouteName): readonly string[] => SCREEN_STYLES[route] ?? [];
