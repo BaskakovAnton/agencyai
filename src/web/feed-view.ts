@@ -19,7 +19,7 @@ const cardHtml = (item: FeedItem): string =>
   '<span class="feed-channel">' + channelIcon(item.channel) + '</span> ' +
   esc(item.subject.slice(0, 60)) +
   (item.overdueDays > 0 ? ' <span class="feed-badge feed-overdue">+' + item.overdueDays + '</span>' : '') +
-  '<span class="feed-status">' + esc(item.status.replace('Приём ', '').replace(' заявки', '').replace('Уточнение', 'Уточнить')) + '</span>' +
+  '<span class="feed-status">' + esc(item.status) + '</span>' +
   '</a>' +
   "</article>";
 

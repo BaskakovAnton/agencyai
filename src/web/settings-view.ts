@@ -39,5 +39,10 @@ export const mountSettings = (root: HTMLElement): void => {
     paint();
   });
 
+  root.addEventListener('change', (event) => {
+    const select = (event.target as Element | null)?.closest<HTMLSelectElement>('[data-role-select]');
+    if (select) paint();
+  });
+
   paint();
 };

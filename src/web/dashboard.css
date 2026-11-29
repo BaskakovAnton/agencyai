@@ -23,8 +23,8 @@
 }
 .dash-kpi:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
 .dash-kpi span { display: block; font-size: 14px; font-weight: 400; color: var(--color-text-muted); margin-top: 4px; }
-.dash-kpi--bad { border-color: #dc2626; color: #b91c1c; }
-.dash-kpi--done { border-color: #16a34a; color: #15803d; }
+.dash-kpi--bad { border-color: var(--color-danger-text); color: var(--color-danger-text); }
+.dash-kpi--done { border-color: var(--color-success-text); color: var(--color-success-text); }
 
 .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
 .dash-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 16px; }
@@ -47,7 +47,7 @@
 }
 .dash-overdue-item:last-child { border-bottom: none; }
 .dash-overdue-item b { margin-right: 6px; }
-.dash-overdue-days { float: right; color: var(--color-danger-text, #b91c1c); font-weight: 600; }
+.dash-overdue-days { float: right; color: var(--color-danger-text, var(--color-danger-text)); font-weight: 600; }
 
 .dash-actions { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
 .dash-actions .button { font-size: 13px; padding: 6px 14px; }

@@ -68,7 +68,7 @@ export const mountDashboard = (root: HTMLElement, graph: Graph, story: Story, ro
     ? '<p class="muted">Просроченных нет</p>'
     : data.overdueList.map(item =>
       '<a class="dash-overdue-item" href="' + hrefIncident(item.number, '2026-01-31') + '">' +
-      '<b>' + esc(item.number) + '</b> ' + esc(item.subject.slice(0, 50)) + ' <span class="dash-overdue-days">' + item.days + ' дн.</span></a>'
+      '<b>' + esc(item.number) + '</b> ' + esc(item.subject.slice(0, 50)) + ' <span class="feed-badge feed-overdue">' + item.days + ' дн.</span></a>'
     ).join('');
 
   const csvReport = buildAppealsReport(toReportAppeals(INBOX_APPEALS), { from: "2025-12-20", to: "2026-01-31" }, "2026-01-31T12:00:00.000Z");
