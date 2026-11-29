@@ -19,7 +19,9 @@
   text-align: center;
   font-size: 36px;
   font-weight: 700;
+  transition: box-shadow var(--transition), transform var(--transition);
 }
+.dash-kpi:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
 .dash-kpi span { display: block; font-size: 14px; font-weight: 400; color: var(--color-text-muted); margin-top: 4px; }
 .dash-kpi--bad { border-color: #dc2626; color: #b91c1c; }
 .dash-kpi--done { border-color: #16a34a; color: #15803d; }

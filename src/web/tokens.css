@@ -17,6 +17,31 @@
   --color-primary-soft: #eaf1ff;
   --color-primary-pale: #f5f8ff;
   --color-primary-ring: rgba(37, 99, 235, .22);
+  /* Тени и глубина */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.04);
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,.06), 0 4px 6px rgba(0,0,0,.04);
+
+  /* Анимации */
+  --transition: 150ms ease;
+  --transition-slow: 250ms ease;
+
+  /* Цвета состояния */
+  --color-danger-soft: #fef2f2;
+  --color-danger-text: #b91c1c;
+  --color-success-soft: #f0fdf4;
+  --color-success-text: #15803d;
+  --color-warning-soft: #fffbeb;
+  --color-warning-text: #a16207;
+
+  /* Цвета линий для шагов */
+  --color-step-line: #d1d5db;
+  --color-step-mark: #9ca3af;
+  --color-step-mark-ring: #d1d5db;
+  --color-success-step: #22c55e;
+  --color-success-step-ring: #86efac;
+
   --color-success: #16845b;
   --color-success-strong: #16845b;
   --color-success-text: #0f7a4a;

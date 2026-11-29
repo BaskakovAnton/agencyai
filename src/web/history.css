@@ -5,5 +5,6 @@
 .step-mark { position: relative; z-index: 1; width: 18px; height: 18px; margin-top: 3px; border: 3px solid var(--color-surface); border-radius: 50%; background: var(--color-step-mark); box-shadow: 0 0 0 1px var(--color-step-mark-ring); }
 .step.done .step-mark { background: var(--color-success-step); box-shadow: 0 0 0 1px var(--color-success-step-ring); }
 .step.current .step-mark { background: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary-soft); }
-.step-title { color: var(--color-text-strong-muted); font-size: 12px; font-weight: 750; }
+.step-title { color: var(--color-text-strong-muted); font-size: 12px; font-weight: 750; transition: color var(--transition); }
+.step:hover .step-title { color: var(--color-primary-strong); }
 .step-caption { margin-top: 3px; color: var(--color-text-muted); font-size: 12px; }
