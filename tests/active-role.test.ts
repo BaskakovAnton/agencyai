@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { ROLE_IDS, ROLE_NAMES } from "../src/data/roles.ts";
-import { DEFAULT_ROLE, getActiveRole, initActiveRole, isRoleId, renderRoleSelect, setActiveRole } from "../src/web/active-role.ts";
+import { DEFAULT_ROLE, getActiveRole, initActiveRole, isRoleId, renderRoleSelect, roleRightsText, setActiveRole } from "../src/web/active-role.ts";
 
 test("распознаются только настоящие роли модели", () => {
   for (const id of ROLE_IDS) expect(isRoleId(id)).toBe(true);
@@ -24,6 +24,18 @@ test("список роли: подпись словами, семь опций,
   for (const id of ROLE_IDS) expect(html).toContain(ROLE_NAMES[id]);
   expect((html.match(/ selected/g) ?? []).length).toBe(1);
   expect(html).toContain('value="observer" selected');
+});
+
+test("права активной роли подписаны словами и меняются вместе с ролью", () => {
+  setActiveRole("deputy");
+  expect(renderRoleSelect()).toContain("data-role-rights");
+  expect(roleRightsText()).toContain("назначать исполнителя");
+  expect(roleRightsText()).toContain("читать журнал доступа");
+  setActiveRole("observer");
+  expect(roleRightsText()).toContain("видеть все обращения");
+  expect(roleRightsText()).not.toContain("назначать");
+  setActiveRole("resident");
+  expect(roleRightsText()).toContain("нет доступа к входящим");
 });
 
 test("после проверок роль возвращается к значению по умолчанию", () => {

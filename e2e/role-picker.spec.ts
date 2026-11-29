@@ -35,6 +35,14 @@ test.describe("R-U1: выбор роли в шапке", () => {
     }
   });
 
+  test("права роли подписаны рядом с выбором", async ({ page }) => {
+    await openScreen(page, "#dashboard", "[data-app]");
+    await expect(page.locator("[data-role-rights]")).toContainText("назначать исполнителя");
+    await page.locator("[data-role-select]").selectOption("observer");
+    await expect(page.locator("[data-role-rights]")).toContainText("видеть все обращения");
+    await expect(page.locator("[data-role-rights]")).not.toContainText("назначать");
+  });
+
   test("в списке ровно семь ролей модели", async ({ page }) => {
     await openScreen(page, "#dashboard", "[data-app]");
     const options = await page.locator("[data-role-select] option").allInnerTexts();

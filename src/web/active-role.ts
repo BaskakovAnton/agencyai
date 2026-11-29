@@ -4,6 +4,7 @@
  * не растёт в ширину на узких экранах. Активная роль дополнительно подписана словами.
  */
 import { ROLE_IDS, ROLE_NAMES } from "../data/roles.ts";
+import { rightsSummary } from "../core/rights.ts";
 import type { RoleId } from "../types.ts";
 
 export const ROLE_KEY = "agencyai-role";
@@ -56,12 +57,18 @@ export const renderRoleSelect = (): string =>
   ROLE_IDS.map(
     (id) => '<option value="' + id + '"' + (id === active ? " selected" : "") + ">" + ROLE_NAMES[id] + "</option>",
   ).join("") +
-  "</select></label>";
+  "</select></label>" +
+  '<span class="role-rights" data-role-rights>' + roleRightsText() + "</span>";
+
+/** Права активной роли словами: выбор перестаёт быть «примерочным». */
+export const roleRightsText = (): string => "Может: " + rightsSummary(active) + ".";
 
 /** Обновление подписи и выбранной опции на месте: перерисовка экрана не нужна. */
 export const syncRoleSelect = (host: ParentNode): void => {
   const caption = host.querySelector("[data-active-role]");
   if (caption !== null) caption.textContent = ROLE_NAMES[active];
+  const rights = host.querySelector("[data-role-rights]");
+  if (rights !== null) rights.textContent = roleRightsText();
   const select = host.querySelector<HTMLSelectElement>("[data-role-select]");
   if (select !== null) select.value = active;
 };
