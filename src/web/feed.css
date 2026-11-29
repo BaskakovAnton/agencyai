@@ -1,12 +1,12 @@
-/* Лента: обращения, требующие внимания — полная ширина */
+/* Лента: обращения, требующие внимания — растянута на всю ширину .content */
 .feed {
+  width: calc(100% + 68px);
+  margin: -29px -34px;
   padding: 16px 34px;
-  max-width: 100%;
-  margin: -29px -34px 0;
   font: var(--font);
   min-height: calc(100vh - 76px);
+  box-sizing: border-box;
 }
-.feed-title { font-size: 18px; margin: 0 0 12px; }
 .feed-list {
   display: flex;
   flex-direction: column;
@@ -63,31 +63,29 @@
   font-size: 12px;
   padding: 3px 10px;
 }
-
 .feed-section-title {
   font-size: 14px;
   font-weight: 600;
   margin: 12px 0 6px;
-  padding: 0 34px 4px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--color-border);
 }
 .feed-show-all {
   display: block;
-  margin: 10px 34px 0;
+  margin: 10px 0 0;
   text-align: center;
 }
 
 /* Мобильная адаптация */
 @media (max-width: 768px) {
   .feed {
-    padding: 14px 12px;
-    margin: -18px -14px 0;
+    width: calc(100% + 28px);
+    margin: -18px -14px;
+    padding: 14px 14px;
     min-height: auto;
   }
   .feed-card { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px; }
   .feed-card .button { align-self: stretch; text-align: center; }
   .feed-card-body { white-space: normal; }
   .feed-subject { white-space: normal; }
-  .feed-section-title { padding: 0 12px 4px; }
-  .feed-show-all { margin: 10px 12px 0; }
 }
