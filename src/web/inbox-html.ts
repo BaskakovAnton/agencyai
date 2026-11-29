@@ -1,6 +1,7 @@
 import { formatDay, formatStamp } from "../core/timeline.ts";
 import { CHANNEL_TITLES, STATUS_TITLES, STATUS_TONES, type AppealStatus, type AppealStream, type ChannelId } from "../core/intake.ts";
-import { OPERATORS, operatorById, type Operator } from "../core/access.ts";
+import { can } from "../core/rights.ts";
+import { OPERATORS, operatorById, seesAllAppeals, type Operator } from "../core/access.ts";
 import { renderPrintHeader } from "./report-html.ts";
 import type { AuditEntry } from "../core/audit.ts";
 import { inboxCounts, type InboxDataAppeal, type InboxDataFilter } from "../core/inbox-shape.ts";
@@ -90,14 +91,14 @@ export const renderInboxOperators = (currentId: string): string =>
 /** Подпись, что именно видит текущий оператор. */
 export const renderInboxNotice = (operator: Operator, count: number): string =>
   '<p class="inbox-notice" data-inbox-notice>' +
-  (operator.role === "supervisor"
+  (seesAllAppeals(operator)
     ? "Руководитель видит все обращения: " + count + "."
     : "Помощник видит только назначенные ему обращения: " + count + ".") +
   "</p>";
 
 /** Журнал доступа: показывается только руководителю, записи — от новых к старым. */
 export const renderInboxAudit = (operator: Operator, entries: readonly AuditEntry[]): string => {
-  if (operator.role !== "supervisor") return "";
+  if (!can(operator.role, "read_audit")) return "";
   const rows = entries.length === 0
     ? '<li class="muted">Записей пока нет</li>'
     : entries.slice(-8).reverse().map(

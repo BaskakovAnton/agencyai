@@ -26,7 +26,7 @@ const supervisor = operatorById("supervisor") as Operator;
 test("операторы: два помощника и supervisor, поиск по идентификатору", () => {
   expect(OPERATORS.length).toBe(3);
   expect(assistant.role).toBe("assistant");
-  expect(supervisor.role).toBe("supervisor");
+  expect(supervisor.role).toBe("deputy"); // учётная запись ссылается на роль модели
   expect(operatorById("нет-такого")).toBeUndefined();
 });
 
