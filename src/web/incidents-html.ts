@@ -10,6 +10,9 @@ import { emptyStateFor, renderEmptyIncidents, type EmptyIncidentsState } from ".
 import { renderAttributionNotice } from "./incidents-notice.ts";
 import { renderToolbar } from "./incidents-toolbar.ts";
 
+export const renderIncidentsSearch = (query: string): string =>
+  '<div class="inbox-search" style="margin-bottom:8px"><input type="search" data-incidents-search placeholder="Поиск по номеру или теме" value="' + query + '" /></div>';
+
 export interface IncidentsInput {
   readonly rows: readonly IncidentRow[];
   readonly days: readonly string[];
