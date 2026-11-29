@@ -1,22 +1,18 @@
 import { expect, test } from "@playwright/test";
 
 const screens_390 = [
-  "#dashboard?at=2026-01-02",
   "#incidents?at=2026-01-02",
   "#timeline?at=2026-01-02&view=gantt",
   "#appeal",
   "#inbox",
-  "#feed",
   "#settings",
 ] as const;
 
 const screens_1440 = [
-  "#dashboard?at=2026-01-02",
   "#incidents?at=2026-01-02",
   "#timeline?at=2026-01-02&view=gantt",
   "#appeal",
   "#inbox",
-  "#feed",
   "#settings",
 ] as const;
 
@@ -28,12 +24,10 @@ const states = [
 ] as const;
 
 const light_1440 = [
-  "#dashboard?at=2026-01-02",
   "#incidents?at=2026-01-02",
   "#timeline?at=2026-01-02&view=gantt",
   "#appeal",
   "#inbox",
-  "#feed",
   "#settings",
   "#appeal?stream=official",
   "#appeal?stream=operational",

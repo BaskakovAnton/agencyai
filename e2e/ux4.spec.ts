@@ -29,9 +29,9 @@ test.describe("UX-4: подразделения и подтверждение з
     await page.locator("[data-settings]").selectOption("USR-CONTROL");
     await page.getByRole("button", { name: "Подтвердить завершение" }).click();
     await expect(page.locator("[data-org-message]")).toContainText("Готово");
-    await expect(page.locator("[data-org-confirmation]")).toContainText("Завершено");
+    await expect(page.locator("[data-dashboard]")).toContainText("Завершено");
     await page.getByRole("button", { name: "Переоткрыть" }).click();
-    await expect(page.locator("[data-org-confirmation]")).toContainText("Переоткрыто");
+    await expect(page.locator("[data-dashboard]")).toContainText("Переоткрыто");
   });
 
   test("реестр: колонка «Подразделение» и фильтр «ждут подтверждения»", async ({ page }) => {

@@ -6,7 +6,7 @@ const routes = [
   "#incident/" + encodeURIComponent("З-015") + "?at=2026-01-02",
   "#timeline?at=2026-01-02&view=gantt",
   "#chat/" + encodeURIComponent("З-015") + "?at=2026-01-02",
-  "#model",
+  "#settings",
 ];
 
 test.describe("Мобильная адаптация", () => {
@@ -32,7 +32,7 @@ test.describe("Мобильная адаптация", () => {
     test("фильтры реестра на " + width + "px: свёрнутая панель ≤ 220 px", async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/#incidents?at=2026-01-02");
-      const bar = page.locator("[data-incidents-filters]");
+      const bar = page.locator("[data-dashboard-filters]");
       await expect(bar).toBeVisible();
       expect(await bar.evaluate((el) => Math.round(el.getBoundingClientRect().height))).toBeLessThanOrEqual(220);
       const toggle = page.locator("[data-filters-toggle]");
@@ -51,14 +51,14 @@ test.describe("Мобильная адаптация", () => {
     test("реестр на " + width + "px: карточки строк вместо горизонтальной прокрутки", async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/#incidents?at=2026-01-02");
-      await expect(page.locator("[data-incidents-table]")).toBeVisible();
-      await expect(page.locator("[data-incidents-table] thead")).toBeHidden();
+      await expect(page.locator("[data-dashboard-table]")).toBeVisible();
+      await expect(page.locator("[data-dashboard-table] thead")).toBeHidden();
       const row = page.locator("[data-incident-row]").first();
       await expect(row).toBeVisible();
       expect(await row.evaluate((el) => getComputedStyle(el).display)).toBe("grid");
-      expect(await page.locator("[data-incidents-body]").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      expect(await page.locator("[data-dashboard-body]").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-      const label = await page.locator("[data-incidents-table] tbody td:nth-child(2)").first().evaluate((el) => getComputedStyle(el, "::before").content);
+      const label = await page.locator("[data-dashboard-table] tbody td:nth-child(2)").first().evaluate((el) => getComputedStyle(el, "::before").content);
       expect(label).toContain("Приоритет");
       const anchor = row.locator('a[href*="#incident/"]');
       await expect(anchor).toBeVisible();
@@ -115,7 +115,7 @@ test.describe("Мобильная адаптация", () => {
   test("планшет 1024px: реестр остаётся таблицей", async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 900 });
     await page.goto("/#incidents?at=2026-01-02");
-    await expect(page.locator("[data-incidents-table] thead")).toBeVisible();
+    await expect(page.locator("[data-dashboard-table] thead")).toBeVisible();
     expect(await page.locator("[data-incident-row]").first().evaluate((el) => getComputedStyle(el).display)).toBe("table-row");
   });
 
