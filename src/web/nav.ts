@@ -13,6 +13,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: "dashboard", label: "Панель", href: "#dashboard" },
   { id: "inbox", label: "Обращения", href: "#inbox" },
   { id: "settings", label: "Настройки", href: "#settings" },
+  { id: "timeline", label: "Хронология", href: "#timeline" },
 ];
 
 /** Карточка обращения подсвечивает раздел «Обращения». */

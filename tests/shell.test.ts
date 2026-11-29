@@ -23,11 +23,12 @@ test("оболочка: сайдбар, топбар, контент и пере
 });
 
 test("навигация: четыре раздела и активный пункт", () => {
-  expect(NAV_ITEMS.length).toBe(4);
+  expect(NAV_ITEMS.length).toBe(5);
   const html = renderNav(dashboard);
   expect(html).toContain('href="#feed"');
   expect(html).toContain('href="#dashboard"');
   expect(html).toContain('href="#inbox"');
-  expect(html).toContain('href="#settings"');
+  expect(html).toContain('href="#settings"')
+  expect(html).toContain('href="#timeline"');
   expect(html).toContain('aria-current="page"');
 });
