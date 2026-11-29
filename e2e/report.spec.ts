@@ -57,7 +57,7 @@ test.describe("Отчёт по обращениям", () => {
   test("отчёт открывается из навигации", async ({ page }) => {
     await page.goto("/#dashboard");
     await page.locator('[data-nav="report"]').click();
-    await expect(page.locator(".page-title")).toContainText("Отчёт");
+    await expect(page.locator("h1.page-title")).toContainText("Отчёт");
     await expect(page.locator("[data-report]")).toBeVisible();
   });
 });

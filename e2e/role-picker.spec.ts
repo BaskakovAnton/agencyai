@@ -20,7 +20,7 @@ test.describe("R-U1: выбор роли в шапке", () => {
     await page.locator("[data-role-select]").selectOption("observer");
     await page.reload();
     await expect(page.locator("[data-role-select]")).toHaveValue("observer");
-    await page.goto("/#model");
+    await page.goto("/#settings");
     await expect(page.locator(".rolebar")).toContainText("Наблюдатель");
   });
 

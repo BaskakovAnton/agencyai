@@ -6,14 +6,14 @@ test.describe("UX-4: подразделения и подтверждение з
     //department split removed from simplified dashboard
     //
     //
-    await expect(page.locator("[data-attention]").first()).toBeVisible();
+    await expect(page.locator("[data-feed]").first()).toBeVisible();
     await expect(page.locator("th", { hasText: "Подразделение" })).toBeVisible();
   });
 
   test("карточка показывает подразделение, участников и панель подтверждения", async ({ page }) => {
     await page.goto("/#incident/З-015?at=2026-01-02");
     await expect(page.locator("[data-org-confirmation]")).toBeVisible();
-    await expect(page.locator("[data-org-actor]")).toBeVisible();
+    await expect(page.locator("[data-settings]")).toBeVisible();
     await expect(page.locator("[data-sla]")).toContainText("SLA");
     await expect(page.locator(".detail-facts")).toContainText("Ответственное подразделение");
     await expect(page.locator("[data-org-confirmation]")).toContainText("Подтверждение завершения");
@@ -22,11 +22,11 @@ test.describe("UX-4: подразделения и подтверждение з
   test("сценарий подтверждения: сдаёт исполнитель, подтверждает контролёр", async ({ page }) => {
     // UX-3.1.1: действия доступны только на текущей дате модели, прошедшие дни — исторический срез.
     await page.goto("/#incident/З-001");
-    await page.locator("[data-org-actor]").selectOption("USR-EXECUTOR");
+    await page.locator("[data-settings]").selectOption("USR-EXECUTOR");
     await page.getByRole("button", { name: "Сообщить о выполнении" }).click();
     await expect(page.locator("[data-org-message]")).toContainText("Готово");
     await expect(page.getByRole("button", { name: "Подтвердить завершение" })).toBeDisabled();
-    await page.locator("[data-org-actor]").selectOption("USR-CONTROL");
+    await page.locator("[data-settings]").selectOption("USR-CONTROL");
     await page.getByRole("button", { name: "Подтвердить завершение" }).click();
     await expect(page.locator("[data-org-message]")).toContainText("Готово");
     await expect(page.locator("[data-org-confirmation]")).toContainText("Завершено");

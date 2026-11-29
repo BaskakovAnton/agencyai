@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { MARKERS, NARROW_WIDTHS, horizontalOverflow, openScreen } from "./helpers.ts";
 
 test.describe("Ширина: страница не растёт по горизонтали", () => {
-  for (const route of ["#dashboard", "#inbox", "#report", "#appeal", "#model", "#timeline"]) {
+  for (const route of ["#dashboard", "#inbox", "#report", "#appeal", "#settings", "#timeline"]) {
     test(route + " на узких экранах", async ({ page }) => {
       await page.goto("/" + route);
       await expect(page.locator("[data-app]")).toBeVisible();

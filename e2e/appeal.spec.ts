@@ -54,7 +54,7 @@ test.describe("Форма обращения: два потока", () => {
   test("раздел доступен из навигации и в заголовке экрана", async ({ page }) => {
     await page.goto("/#dashboard");
     await page.locator('[data-nav="appeal"]').click();
-    await expect(page.locator(".page-title")).toContainText("Обращение");
+    await expect(page.locator("h1.page-title")).toContainText("Обращение");
     await expect(page.locator("[data-appeal-chooser]")).toBeVisible();
   });
 });

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.describe("Карточка обращения", () => {
   test("показывает заявку, узел, SLA и историю на выбранную дату", async ({ page }) => {
     await page.goto("/#incident/" + encodeURIComponent("З-015") + "?at=2026-01-02");
-    await expect(page.locator(".page-title")).toContainText("З-015");
+    await expect(page.locator("h1.page-title")).toContainText("З-015");
     await expect(page.locator("[data-incident-detail]")).toContainText("Разбита дверь подъезда");
     await expect(page.locator("[data-current]")).toContainText("U6");
     await expect(page.locator("[data-sla]")).toContainText("SLA");
