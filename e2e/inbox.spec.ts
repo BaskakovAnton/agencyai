@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { MARKERS, openScreen } from "./helpers.ts";
 
 test.describe("Входящие: единый список каналов", () => {
   test("список показывает все каналы текстовыми бейджами", async ({ page }) => {
@@ -78,5 +79,37 @@ test.describe("Входящие: доступ по ролям", () => {
     const after = await page.locator("[data-inbox-row]").count();
     expect(after).toBeLessThanOrEqual(before);
     if (after === 0) await expect(page.locator("[data-empty-state]")).toBeVisible();
+  });
+});
+
+test.describe("Панель действий обращения (R-U2, R-U5)", () => {
+  test("руководитель берёт обращение в работу: статус строки меняется", async ({ page }) => {
+    await openScreen(page, "#inbox", MARKERS.inbox);
+    const row = page.locator('[data-inbox-row="ОБ-1001"]');
+    await expect(row).toContainText("Новое");
+    await row.locator('[data-appeal-action="take_to_work"]').click();
+    await expect(page.locator("[data-inbox-action-message]")).toContainText("Готово");
+    await expect(page.locator('[data-inbox-row="ОБ-1001"]')).toContainText("В работе");
+    await expect(page.locator('[data-inbox-row="ОБ-1001"] [data-appeal-action="take_to_work"]')).toHaveCount(0);
+  });
+
+  test("помощник не назначает исполнителя, чужая карточка объясняет причину", async ({ page }) => {
+    await openScreen(page, "#inbox", MARKERS.inbox);
+    await page.locator('[data-inbox-operator="assistant-1"]').click();
+    await expect(page.locator('[data-appeal-action="assign_to"]')).toHaveCount(0);
+    // Чужая карточка помощнику вообще не видна (правило видимости), поэтому причину проверяем
+    // на видимой, но недоступной карточке: отвечено — значит дальше без права закрытия нельзя.
+    const unavailable = page.locator('[data-appeal-actions="ОБ-1013"]');
+    await expect(unavailable).toContainText("уже в работе");
+    await expect(unavailable.locator("[data-appeal-action]")).toHaveCount(0);
+  });
+
+  test("в историческом срезе действий нет", async ({ page }) => {
+    await page.goto("/#timeline?at=2025-12-25");
+    await expect(page.locator("[data-app]")).toBeVisible();
+    await expect(page.locator("[data-appeal-action]")).toHaveCount(0);
+    await page.goto("/#dashboard?at=2025-12-25");
+    await expect(page.locator("[data-app]")).toBeVisible();
+    await expect(page.locator("[data-appeal-action]")).toHaveCount(0);
   });
 });
