@@ -14,16 +14,13 @@ const channelIcon = (ch: string): string => {
 
 const cardHtml = (item: FeedItem): string =>
   '<article class="feed-card" data-feed-card="' + esc(item.number) + '">' +
-  '<div class="feed-card-head">' +
-  "<b>" + esc(item.number) + "</b>" +
-  '<span class="feed-channel">' + channelIcon(item.channel) + "</span>" +
-  '<span class="feed-status">' + esc(item.status) + "</span>" +
-  (item.overdueDays > 0 ? '<span class="feed-badge feed-overdue">просрочено ' + item.overdueDays + " дн.</span>" : "") +
-  "</div>" +
-  '<div class="feed-card-body">' +
-  '<span class="feed-subject">' + esc(item.subject.slice(0, 80)) + "</span>" +
-  "</div>" +
-  '<a class="button" href="' + hrefIncident(item.number, item.at) + '">Открыть</a>' +
+  '<a class="feed-card-link" href="' + hrefIncident(item.number, item.at) + '">' +
+  '<b>' + esc(item.number) + '</b> ' +
+  '<span class="feed-channel">' + channelIcon(item.channel) + '</span> ' +
+  esc(item.subject.slice(0, 60)) +
+  (item.overdueDays > 0 ? ' <span class="feed-badge feed-overdue">+' + item.overdueDays + '</span>' : '') +
+  '<span class="feed-status">' + esc(item.status.replace('Приём ', '').replace(' заявки', '').replace('Уточнение', 'Уточнить')) + '</span>' +
+  '</a>' +
   "</article>";
 
 export const mountFeed = (root: HTMLElement, graph: Graph, story: Story): void => {

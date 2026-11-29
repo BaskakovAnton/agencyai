@@ -1,95 +1,62 @@
-/* Лента: обращения, требующие внимания — растянута на всю ширину .content */
+/* Лента — компактные карточки */
 .feed {
   width: calc(100% + 68px);
   margin: -29px -34px;
   padding: 16px 34px;
   font: var(--font);
-  min-height: calc(100vh - 76px);
   box-sizing: border-box;
-}
-.feed-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-}
-.feed-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 8px 12px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-}
-.feed-card-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.feed-card-head b { font-size: 13px; font-weight: 600; }
-.feed-status { font-size: 12px; color: var(--color-text-muted); white-space: nowrap; }
-.feed-badge {
-  font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  white-space: nowrap;
-  line-height: 1.4;
-}
-.feed-overdue {
-  background: var(--color-danger-soft, #fef2f2);
-  color: var(--color-danger-text, #b91c1c);
-}
-.feed-card-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.feed-subject {
-  font-size: 13px;
-  color: var(--color-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.feed-meta { font-size: 12px; color: var(--color-text-muted); }
-.feed-channel { font-size: 13px; opacity: 0.7; }
-.feed-card .button {
-  flex-shrink: 0;
-  font-size: 12px;
-  padding: 3px 10px;
 }
 .feed-section-title {
   font-size: 14px;
   font-weight: 600;
   margin: 12px 0 6px;
   padding-bottom: 4px;
-  border-bottom: 1px solid var(--color-border); width: 100%;
+  border-bottom: 1px solid var(--color-border);
 }
+.feed-list { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.feed-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.feed-card-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  text-decoration: none;
+  color: var(--color-text);
+  font-size: 13px;
+}
+.feed-card-link b { font-weight: 600; min-width: 50px; }
+.feed-channel { font-size: 12px; opacity: 0.6; min-width: 16px; text-align: center; }
+.feed-subject { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text); }
+.feed-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.feed-overdue { background: var(--color-danger-soft, #fef2f2); color: var(--color-danger-text, #b91c1c); }
+.feed-status { font-size: 12px; color: var(--color-text-muted); white-space: nowrap; margin-left: auto; }
 .feed-show-all {
   display: block;
   margin: 10px 0 0;
   text-align: center;
   width: 100%;
+  padding: 6px;
+  font-size: 12px;
 }
 
-/* Мобильная адаптация */
 @media (max-width: 768px) {
   .feed {
     width: 100vw;
     margin-left: calc(-50vw + 50%);
     margin-top: -18px;
-    margin-bottom: 0;
-    padding: 14px 14px;
-    min-height: auto;
+    padding: 14px;
   }
-  .feed-card { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px; }
-  .feed-card .button { align-self: stretch; text-align: center; }
-  .feed-card-body { white-space: normal; }
-  .feed-subject { white-space: normal; }
+  .feed-card-link { flex-wrap: wrap; gap: 4px; padding: 8px 10px; }
+  .feed-subject { flex-basis: 100%; order: 3; }
+  .feed-status { margin-left: 0; }
 }
