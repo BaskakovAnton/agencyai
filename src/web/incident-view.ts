@@ -59,6 +59,19 @@ export const mountIncident = (
   });
 
   root.addEventListener("click", (event) => {
+    const tab = (event.target as Element | null)?.closest<HTMLElement>("[data-incident-tab]");
+    if (!tab) return;
+    const name = tab.dataset.incidentTab;
+    root.querySelectorAll("[data-incident-tab]").forEach((btn) => {
+      btn.classList.toggle("on", btn === tab);
+      btn.setAttribute("aria-selected", String(btn === tab));
+    });
+    root.querySelectorAll("[data-incident-tab-content]").forEach((content) => {
+      content.toggleAttribute("hidden", content.getAttribute("data-incident-tab-content") !== name);
+    });
+  });
+
+  root.addEventListener("click", (event) => {
     const button = (event.target as Element | null)?.closest<HTMLElement>("[data-org-action]");
     if (!button || !org) return;
     // Защита на уровне представления: исторический срез состояние не меняет.

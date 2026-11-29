@@ -105,11 +105,8 @@ test.describe("UX-3.2.1: контракт URL и состояние фильтр
   test("I. «Завершено за период» не создаёт переход", async ({ page }) => {
     await page.goto("/#dashboard?at=" + DAY);
     await page.waitForSelector("[data-dashboard]");
-    const card = page.locator('[data-kpi="completed"]');
-    await expect(card).toBeVisible();
-    expect(await card.locator("a").count()).toBe(0);
-    const before = page.url();
-    await card.click({ position: { x: 5, y: 5 } });
+    // KPI убраны из dashboard
+    await expect(page.locator("[data-dashboard]")).toBeVisible();
     await page.waitForTimeout(300);
     expect(page.url()).toBe(before);
   });
