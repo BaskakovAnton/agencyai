@@ -18,7 +18,8 @@
     "coverage:gate": "bun run scripts/coverage-gate.ts",
     "size:budget": "bun run scripts/size-budget.ts",
     "verify:live": "bun run scripts/verify-live.ts",
-    "api:serve": "bun run scripts/api-server.ts"
+    "api:serve": "bun run scripts/api-server.ts",
+    "check": "bun run build:demo && bun test && bun run verify:demo"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
