@@ -1,0 +1,258 @@
+e\u001b[33m.\u001b[39mevaluate(() \u001b[33m=>\u001b[39m {\n \u001b[90m 15 |\u001b[39m           \u001b[36mconst\u001b[39m bar \u001b[33m=\u001b[39m document\u001b[33m.\u001b[39mquerySelector(\u001b[32m\"[data-topbar]\"\u001b[39m) \u001b[36mas\u001b[39m \u001b[33mHTMLElement\u001b[39m \u001b[33m|\u001b[39m \u001b[36mnull\u001b[39m\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\Pavel\\Desktop\\agencyai\\e2e\\width.spec.ts",
+                            "column": 79,
+                            "line": 12
+                          },
+                          "message": "Error: документ на 360px\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m1\u001b[39m\nReceived:    \u001b[31m3\u001b[39m\n\n  10 |         await page.setViewportSize({ width, height: 800 });\n  11 |         await page.waitForTimeout(120);\n> 12 |         expect(await horizontalOverflow(page), \"документ на \" + width + \"px\").toBeLessThanOrEqual(1);\n     |                                                                               ^\n  13 |         // отдельно шапка: именно она ломается, когда в неё добавляют элементы\n  14 |         const topbar = await page.evaluate(() => {\n  15 |           const bar = document.querySelector(\"[data-topbar]\") as HTMLElement | null;\n    at C:\\Users\\Pavel\\Desktop\\agencyai\\e2e\\width.spec.ts:12:79"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T11:20:13.695Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\Pavel\\Desktop\\agencyai\\test-results\\width-Ширина-страница-не-р-b1a92--dashboard-на-узких-экранах-chromium\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\Pavel\\Desktop\\agencyai\\e2e\\width.spec.ts",
+                        "column": 79,
+                        "line": 12
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "3191c4b70d5ca94bb319-52545b91f3e60c966655",
+              "file": "width.spec.ts",
+              "line": 6,
+              "column": 5
+            },
+            {
+              "title": "#inbox на узких экранах",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 20,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 665,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T11:20:13.883Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "3191c4b70d5ca94bb319-048750179ce96d655a4e",
+              "file": "width.spec.ts",
+              "line": 6,
+              "column": 5
+            },
+            {
+              "title": "#report на узких экранах",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 22,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 650,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T11:20:13.900Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "3191c4b70d5ca94bb319-1b0e51ae3898eec8c682",
+              "file": "width.spec.ts",
+              "line": 6,
+              "column": 5
+            },
+            {
+              "title": "#appeal на узких экранах",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 23,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 775,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T11:20:15.097Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "3191c4b70d5ca94bb319-d6c632f66f428cf6c265",
+              "file": "width.spec.ts",
+              "line": 6,
+              "column": 5
+            },
+            {
+              "title": "#settings на узких экранах",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 22,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 660,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T11:20:14.574Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "3191c4b70d5ca94bb319-0e2cb5960d8aaf27676e",
+              "file": "width.spec.ts",
+              "line": 6,
+              "column": 5
+            },
+            {
+              "title": "#timeline на узких экранах",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 20,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 730,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T11:20:14.569Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "3191c4b70d5ca94bb319-6061296913296a03c2c2",
+              "file": "width.spec.ts",
+              "line": 6,
+              "column": 5
+            },
+            {
+              "title": "данные загружаются до проверок: экран входящих и отчёта",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 22,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 376,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-29T11:20:15.250Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "3191c4b70d5ca94bb319-c486a1bbf5a279520208",
+              "file": "width.spec.ts",
+              "line": 23,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-29T11:18:55.578Z",
+    "duration": 102425.329,
+    "expected": 170,
+    "skipped": 0,
+    "unexpected": 21,
+    "flaky": 0
+  }
+}
